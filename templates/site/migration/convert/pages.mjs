@@ -4,7 +4,13 @@
 //   node migration/convert/pages.mjs --all             (every page in the export files)
 //   node migration/convert/pages.mjs / --dry           (print what it would write, write nothing)
 //   node migration/convert/pages.mjs / --partial       (development only: write what converts, list the rest, exit 1)
-//   node migration/convert/pages.mjs / --force         (replace a page even if it was edited in Markstage)
+//   node migration/convert/pages.mjs / --force         (replace a page even if it was edited in Markstage; refuses a
+//                                                       page with changes git has not committed, those may be someone's work)
+//   node migration/convert/pages.mjs --all --out /path/to/scratch   (write into a scratch folder, touch nothing committed)
+//
+// To check that a converter change leaves the pages as they are, use --out and diff the scratch folder with
+// src/content/pages. Never re-run with --force over committed pages to "prove" it: that overwrites whatever is
+// uncommitted there (lesson 24 in docs/lessons-learned.md).
 //
 // How it works: the page `content` (WordPress block HTML, from migration/export/*.json made by export_content.py) is
 // split into its top-level sections (SECTION_ROOT_CLASSES in ../config.mjs). Each section type has a converter in
@@ -31,6 +37,8 @@ import { flush } from '../lib/media.mjs';
 import { sizeImages } from '../lib/sizes.mjs';
 import { ctxFor } from '../lib/html.mjs';
 import { parse, splitPage, skippedSummary } from '../lib/split.mjs';
+import { pageTargets, uncommitted } from '../lib/target.mjs';
+export { stripBuilt, BUILT_BY_MARKSTAGE } from '../lib/jsonld.mjs'; // use it for pages that keep a JSON-LD graph: extraJsonLd: stripBuilt(raw)
 import { SECTION_ROOT_CLASSES, SKIP_BLOCKS, EXPORT_FILES, PAGES_DIR, STAMP_DIR } from '../config.mjs';
 
 const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
@@ -39,8 +47,11 @@ const dry = args.includes('--dry');
 const force = args.includes('--force');
 const partial = args.includes('--partial');
 const all = args.includes('--all');
-let uris = args.filter((a) => !a.startsWith('--'));
-if (!uris.length && !all) { console.error('usage: node migration/convert/pages.mjs <uri> [...] | --all  [--dry] [--force] [--partial]'); process.exit(2); }
+const outAt = args.indexOf('--out');
+const outDir = outAt >= 0 ? args[outAt + 1] : null;
+if (outAt >= 0 && (!outDir || outDir.startsWith('--'))) { console.error('--out needs a folder: --out /path/to/scratch'); process.exit(2); }
+let uris = args.filter((a, i) => !a.startsWith('--') && !(outAt >= 0 && i === outAt + 1));
+if (!uris.length && !all) { console.error('usage: node migration/convert/pages.mjs <uri> [...] | --all  [--dry] [--force] [--partial] [--out <folder>]'); process.exit(2); }
 
 // section converters register themselves by file name
 const convDir = path.join(ROOT, 'migration/convert/sections');
@@ -67,17 +78,6 @@ function seoOf(wp) {
     focusKeywords: seo.focusKeywords ? String(seo.focusKeywords).split(',').map((s) => s.trim()).filter(Boolean) : [],
     ...(seo.breadcrumbTitle ? { breadcrumbTitle: seo.breadcrumbTitle } : {}),
   };
-}
-
-/**
- * Stored JSON-LD minus what the site builds from fields itself. Example: the FAQ section builds FAQPage from its
- * own questions, so a stored FAQPage would be a second, drifting copy (Google may flag duplicates).
- * Use it if your pages keep a JSON-LD graph in WordPress: extraJsonLd: stripBuilt(raw).
- */
-export function stripBuilt(raw, built = ['FAQPage']) {
-  const json = JSON.parse(raw.trim().replace(/^<script[^>]*>/i, '').replace(/<\/script>$/i, ''));
-  if (Array.isArray(json['@graph'])) json['@graph'] = json['@graph'].filter((n) => !built.includes(n['@type']));
-  return JSON.stringify(json, null, 2);
 }
 
 let failures = 0;
@@ -121,13 +121,18 @@ for (const uri of uris) {
     sections,
   };
   const slug = uri === '/' ? 'home' : uri.replace(/^\/|\/$/g, '').replace(/\//g, '--');
-  const out = path.join(ROOT, PAGES_DIR, `${slug}.json`);
+  const { out, stamp } = pageTargets({ root: ROOT, pagesDir: PAGES_DIR, stampDir: STAMP_DIR, outDir, slug });
   if (dry) { console.log(`${uri} -> ${path.relative(ROOT, out)}: ${sections.map((s) => s.discriminant).join(', ')}`); continue; }
-  const stamp = path.join(ROOT, STAMP_DIR, `${slug}.json`);
-  try {
-    const [cur, last] = await Promise.all([fs.readFile(out, 'utf8'), fs.readFile(stamp, 'utf8')]);
-    if (cur !== last && !force) { console.error(`${uri}: ${path.relative(ROOT, out)} was edited since the last conversion; --force to replace`); failures++; continue; }
-  } catch { /* first conversion */ }
+  if (stamp) {
+    try {
+      const [cur, last] = await Promise.all([fs.readFile(out, 'utf8'), fs.readFile(stamp, 'utf8')]);
+      if (cur !== last && !force) { console.error(`${uri}: ${path.relative(ROOT, out)} was edited since the last conversion; --force to replace`); failures++; continue; }
+    } catch { /* first conversion */ }
+    if (force) {
+      const dirty = uncommitted([out], ROOT);
+      if (dirty.length) { console.error(`${uri}: ${path.relative(ROOT, out)} has changes that are not committed; --force will not replace them. Commit or discard them first, or write to a scratch folder with --out`); failures++; continue; }
+    }
+  }
   pending.push({ uri, out, stamp, page });
 }
 if (!dry) {
@@ -140,9 +145,11 @@ if (!dry) {
     if (missing.length) { console.error(`${uri}: no size for ${missing.length} picture(s):\n  ${[...new Set(missing)].join('\n  ')}`); failures++; }
     const json = JSON.stringify(sized, null, 2) + '\n';
     await fs.mkdir(path.dirname(out), { recursive: true });
-    await fs.mkdir(path.dirname(stamp), { recursive: true });
     await fs.writeFile(out, json);
-    await fs.writeFile(stamp, json);
+    if (stamp) {
+      await fs.mkdir(path.dirname(stamp), { recursive: true });
+      await fs.writeFile(stamp, json);
+    }
     console.log(`${uri} -> ${path.relative(ROOT, out)} (${page.sections.length} sections: ${page.sections.map((s) => s.discriminant).join(', ')})`);
   }
 }
