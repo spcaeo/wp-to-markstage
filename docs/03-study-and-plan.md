@@ -101,7 +101,7 @@ few lines in `markstage.config.mjs`, not code.
 
 | Feature | What it gives you | What to switch on | When |
 |---|---|---|---|
-| **Head kit** (`docs/HEAD-KIT.md`) | Tracking codes (tag manager, analytics), `llms.txt`, a Markdown copy of every page for AI tools, feeds; the owner sets the codes in the editor, never in code | `head` in `markstage.config.mjs`, plus its settings file. Leave a tool's box empty if another tool already runs it (for example analytics inside the tag manager) | step 04 |
+| **Head kit** (`docs/HEAD-KIT.md`) | Tracking codes (tag manager, analytics), `llms.txt`, a Markdown copy of every page for AI tools, feeds; the owner sets the codes in the editor, never in code | `head` in `markstage.config.mjs`, plus its settings file. Leave a tool's box empty if another tool already runs it (for example analytics inside the tag manager). **Tracking is off in every build except the real deploy** (step 04, step 10) | step 04 |
 | **Page types and frames** (`docs/API-PAGE-TYPES.md`) | What each page is for (home, service, article, contact, plain), with a layout per type, a starting template, locks and checks (has a FAQ, links to its hub page) | `frames` and `pageTypes`, and `frameOf()` from `@markstage/astro/pages` in the base layout | step 04, before the second kind of page |
 | **Authors** (`docs/API-AUTHORS.md`) | An author file per person, author pages, an author picker in the editor; the importer creates them | `authors` | step 04, **before** any article import |
 | **Topics** (`docs/API-LINKS.md`) | A topic map, link suggestions both ways, link health, a "More on this topic" block | `topics`, one file per pillar page | after the articles are in |

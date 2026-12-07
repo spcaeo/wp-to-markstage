@@ -1,5 +1,5 @@
 {
-  "//": "EXAMPLE scripts for the site's package.json. Replace <dev-port> and <preview-port> with the two ports from conversion/PROGRESS.md (picked by templates/tools/pick-port.mjs: odd, 5 digits, never a common port). Servers listen on 127.0.0.1 only. The checks run inside build, so a publish cannot skip them. Pin exact versions in dependencies (no ^ or ~).",
+  "//": "EXAMPLE scripts for the site's package.json. Replace <dev-port> and <preview-port> with the two ports from conversion/PROGRESS.md (picked by templates/tools/pick-port.mjs: odd, 5 digits, never a common port). Servers listen on 127.0.0.1 only. The checks run inside build, so a publish cannot skip them. Pin exact versions in dependencies (no ^ or ~). Tracking is off in every plain build (astro.config.mjs starts with: import './tools/tracking-switch.mjs'); only the real deploy sets SITE_ENV=production. test:tracking builds the plain way and fails when the built pages hold any tracking; check:live-tracking is run once after go-live, and needs the real address.",
   "scripts": {
     "dev": "node tools/stamp-release.mjs --peek >/dev/null; [ -f src/lib/release.generated.json ] || node tools/stamp-release.mjs; astro dev --port <dev-port> --host 127.0.0.1",
     "build": "node tools/check-components.mjs && node tools/stamp-release.mjs && astro build",
@@ -8,6 +8,8 @@
     "qa": "node tools/qa/run.mjs",
     "test:theme": "node tools/theme-swap-test.mjs",
     "convert:pages": "node migration/convert/pages.mjs",
+    "test:tracking": "npm run build && node tools/check-tracking.mjs dist --expect none",
+    "check:live-tracking": "node tools/check-tracking.mjs https://www.example.com/ --expect present",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.mjs\""
   },
   "devDependencies": {

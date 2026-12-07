@@ -49,8 +49,27 @@ Do a full rehearsal on a test address first, and tell me what you checked before
 - Runs `markstage-server media index` once, so the library lists the picture files already on disk.
 - Sets up the push to your git remote, so writers' changes are not only on the server.
 - Runs a rehearsal: publish a change, see it live on the test address, roll it back.
+- Sets the **production switch** for the real deploy only: `SITE_ENV=production` in the Markstage server's build
+  environment (`commands.env` in its config, see Markstage's `docs/DEPLOY.md`). Local builds, tests and previews
+  never have it, so they never send a visit into your analytics. Then checks the live page really has the tag.
 - Before the switch: runs the final checks below, and checks the release line in the footer against the release
   on disk.
+
+## The production switch for tracking
+
+In step 04 the site was set up so that **tracking is off in every build** unless `SITE_ENV=production` is set
+(`tools/tracking-switch.mjs`). That keeps your analytics clean while you build. It also means the live site has no
+tracking until you switch it on for the real deploy. Two steps, in this order:
+
+1. **Set `SITE_ENV=production`** in the build environment of the Markstage server that builds the live release
+   (its `commands.env`). Not in the site's repository, not in `.env` files that local builds read. Markstage's
+   preview builds keep their own no-tracking flag, so previews stay clean.
+2. **Check the live page has the tag.** After the first live publish:
+   `node tools/check-tracking.mjs https://www.example.com/ --expect present` (or look for the tag manager in the page
+   source). If it says "no tracking found", the switch is not set on the server, or no ID is set in Site settings
+   > Tracking. Then, once, in the analytics' real-time view, open the live site yourself and see one visit.
+
+A local build must still pass `npm run test:tracking` (no tracking in the built pages) at every release.
 
 ## The final checks, on the built site
 
@@ -73,6 +92,7 @@ Run against the built site on the preview server (`npm run build`, then `npm run
 - A test message sent through each form arrives in the Inbox and by email.
 - The sitemap check shows 0 missing addresses and 0 pages "not found" (404).
 - The QA check passes on every page on the built site.
+- The live page holds the tracking tag (the check above), and a local build of the same site does not.
 - The footer shows the new release line (for example `v1.0.0 · build 42 · <date and time>`), and its build number
   is the number of git commits (`git rev-list --count HEAD`), the same as on your own computer.
 
@@ -103,7 +123,9 @@ Run against the built site on the preview server (`npm run build`, then `npm run
 - **Tell Google about the markets.** After the switch, submit the new sitemap in Google Search Console and watch
   its international targeting report for hreflang errors.
 - **Tracking scripts.** List them from the look audit (tag manager, analytics) and set them in Markstage's head kit
-  (Site settings › Tracking), not in code. Leave a box empty if another tool already runs that script.
+  (Site settings › Tracking), not in code. Leave a box empty if another tool already runs that script. They are
+  off in every build until the production switch above is set on the server. Never test with a local build that has
+  tracking on: on the real move one browser test sent about 4 real visits into the live analytics.
 - **The sitemap and `robots.txt`.** Markstage does not write them yet (step 03, the gaps list). Use Astro's sitemap
   with a filter for noindex pages and a plain `robots.txt`, and let the address check compare the sitemap with the
   old one. When Markstage builds them into the head kit, switch to that.
