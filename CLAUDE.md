@@ -87,24 +87,46 @@ Do these in order. Each item is one message from you; questions wait for the ans
 1. **Everything goes through Markstage. No shortcuts.** Every visible word, picture and link is editable in the
    Markstage editor. No words typed into code, no raw WordPress HTML stored in a page. If something cannot be made
    editable, stop and say so.
-2. **Phase A first, phase B second.** Phase A rebuilds the site looking exactly like today. Phase B (a new look)
+2. **Markstage's features first.** A WordPress site uses WordPress's features, not raw PHP; a Markstage site uses
+   Markstage's features, and Astro is only the engine underneath. Before you write site code for a job, read
+   Markstage's docs for a feature that does it (head kit, page types and frames, authors, topics, redirects,
+   `media index`, forms, locales, the WordPress importer) and say which doc you read. If a feature is missing, write
+   it up as a generic Markstage improvement and (with the person's yes) open an issue on Markstage's GitHub **before** any site code; then
+   add only a small stop-gap, marked temporary. See `docs/principles.md`, rule 2.
+3. **Phase A first, phase B second.** Phase A rebuilds the site looking exactly like today. Phase B (a new look)
    starts only after phase A is checked, and after the theme-swap test passes.
-3. **Central parts and one theme file.** One shared component per pattern, with named variants. Every design value
+4. **Central parts and one theme file.** One shared component per pattern, with named variants. Every design value
    (colours, fonts, sizes, line heights, spacing, corner radii, shadows, motion) lives in one theme file as tokens
    in three layers: primitives, semantic, component tokens. Components hold no literal design values; the build
    check (`tools/check-components.mjs`) fails the build otherwise.
-4. **Converters, not hand-typing.** Content comes from WordPress through one converter per section type, which can
-   be re-run and never overwrites a page someone already edited in Markstage.
-5. **Every address stays the same.** Same address, same trailing slash, same redirects, same SEO title,
+5. **Converters, not hand-typing.** Content comes from WordPress through code that can be re-run and never
+   overwrites a page someone already edited in Markstage: articles through Markstage's WordPress importer,
+   section-built pages through one converter per section type.
+6. **Every address stays the same.** Same address, same trailing slash, same redirects, same SEO title,
    description, canonical, robots and structured data. Pages hidden from Google stay hidden. The new sitemap
    matches the old one.
-6. **Checks before "done".** A page is done only when its QA report passes (`npm run qa -- <path>`, see
+7. **Checks before "done".** A page is done only when its QA report passes (`npm run qa -- <path>`, see
    `docs/07-compare-with-live.md`), the build passes, and an edit in the Markstage editor saves. Show the report.
-7. **Markets from day one.** Today's URLs stay at the root for the primary market (for example `en-US`). Extra
+8. **Markets from day one.** Today's URLs stay at the root for the primary market (for example `en-US`). Extra
    markets live in their own folder (`/en-ca/`). Every copy has its own `html lang` and `og:locale`, a canonical
    to itself, the same hreflang set plus `x-default`, and hreflang in the sitemap. No redirect by visitor
    location; a country switch in the footer instead. Built into the foundation even with one market.
-8. **The lessons.** Before each step, read that step's part of `docs/lessons-learned.md` and avoid those mistakes.
+9. **The lessons.** Before each step, read that step's part of `docs/lessons-learned.md` and avoid those mistakes.
+
+## Markstage's features first (step 03 and step 04)
+
+- **Step 03.** Part of the Markstage report is the ticked list "Markstage features to switch on first" and the list
+  "What Markstage does not do yet", both in `docs/03-study-and-plan.md`. Read Markstage's own docs (`HEAD-KIT.md`,
+  `API-PAGE-TYPES.md`, `API-AUTHORS.md`, `API-LINKS.md`, `API.md` "The redirects hook", `CONFIG.md` "Forms",
+  `DEPLOY.md`, `IMPORT.md`) to fill it in. Show the person the list in simple words.
+- **Step 04.** Switch on `head`, `frames` and `pageTypes`, `authors`, `locales` and `forms` (one form id per form,
+  each with its own required fields) in `markstage.config.mjs`, and write the redirects hook (until it is built in).
+  The release line's build number is the git commit count (`git rev-list --count HEAD`), never a counter file on
+  one machine.
+- **Any time.** Before you write site code for a job, look in Markstage's docs and say which doc you read. If a
+  feature is missing, write the generic proposal for Markstage (what it does, why any site needs it, where it would
+  live, how big) and open an issue on Markstage's GitHub before the code. Ask the person before you open the
+  issue; the stop-gap in the site carries a "temporary, waits for ..." comment.
 
 ## Markets (step 03)
 
@@ -122,6 +144,11 @@ separate domain per country is a second site to run. The person decides. Write t
   convert (all of them, or a list).
 - Recommend **one page at a time for the first 4 to 5 pages**: the home page first, then one page of each main
   template. Each one is checked in the Markstage editor and against the live site before the next starts.
+- Before step 09, **split the pages by kind**: articles (flowing text, like blog posts) go through Markstage's
+  WordPress importer with a rules file, dry run first; section-built pages (landing pages) go through converters.
+  Find out which is which from a WordPress field that says the layout, or from the page's structure, show the two
+  counts, and get a yes. The importer cannot fill JSON sections yet. Redirects made by an SEO plugin are not in the
+  WordPress export: load them from the inventory's redirect list into the redirects hook's file.
 - Only then the rest, **in batches by template**, reusing the same section components and converters.
 - Say why, simply: "The first pages build the shared parts. Later pages reuse them. So a mistake shows up early,
   on one page, when it is cheap to fix, instead of on a hundred pages at the end."
