@@ -145,7 +145,9 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
   flag.
 - **What it cost.** A converter change.
 - **The rule.** Structured data is built from the content fields. The converter removes stored copies of
-  anything the site now builds itself.
+  anything the site now builds itself. Since Markstage 0.6.0 its `<Head>` builds the FAQPage (and the
+  organization, site, page and breadcrumbs) itself: the FAQ section no longer writes any, and `stripBuilt()`
+  removes all of those types from the stored copy (lesson 23).
 
 ### 13. Content that is not in WordPress at all
 
@@ -169,7 +171,7 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
   that no longer existed anywhere in the code. It was reading an old cached copy of the content.
 - **What it cost.** A confusing error and a debugging detour.
 - **The rule.** After a content shape change, stop the server, delete `.astro/data-store.json` and
-  `node_modules/.astro/data-store.json`, and start it again.
+  `node_modules/.astro/data-store.json`, and start it again. Never run two dev servers on one folder (lesson 27).
 
 ### 16. Markstage is pre-release and not on npm
 
@@ -249,6 +251,86 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
   stand only in primitives (`--p-*`), semantic colour names (`--color-*`) and shadows (`--shadow-*`).
   `templates/site/tools/check-components.mjs` (rule 6) fails the build on a raw colour anywhere else in a theme
   file; `url()` is ignored, and an exemption list exists but is empty by default. Principle 5, steps 06, 08 and 11.
+
+## After Markstage 0.6.0, and many builders at once (found on the same move)
+
+### 23. When Markstage ships a feature, switch your stop-gap to it
+
+- **What happened.** Lesson 1 says: when a feature is missing, add a small stop-gap, marked temporary. The site had
+  these: its own SEO head component (title, canonical, hreflang, Open Graph and a graph of structured data), an FAQ
+  section that wrote its own FAQ data, the structured data stored from WordPress inside each page, a redirects
+  hook with its JSON file, a script that stamped the release line, and its own design-value check. Markstage
+  0.6.0 then shipped a feature for each of them:
+  `import Head from '@markstage/astro/seo'` (social and organization in the head settings, a "Search and sharing"
+  button on each page, the structured data built from the page's fields, and a FAQPage built from each `faq`
+  section), `redirects: true` (a `redirects.json` store, Rank Math import, chains followed), `import { release }
+  from '@markstage/astro/release'` and `markstage check tokens` (which does not cover every rule of the site's own
+  check, so that one stays, next to it). A stop-gap that stays after its feature exists is
+  worse than none: the page carries two copies (structured data twice), and the next converter run brings the old
+  copy back.
+- **What it cost.** A round of switching and checking for each stop-gap. Done without checking, the same switch
+  can change a page's head or drop a redirect without a sound, and nobody sees it until a search engine does.
+- **The rule now.** Every stop-gap carries a "temporary, waits for ..." comment (principle 2). When a new Markstage
+  release comes out, read its changelog and, for each stop-gap, ask whether this release covers it. If it does:
+  1. **Save before you switch.** Build the site and run `node tools/snapshot-head.mjs dist <scratch>/before`: it
+     saves each page's built `<head>` (one sorted line per tag, one line per structured-data node) and the built
+     `_redirects`, `robots.txt` and sitemap.
+  2. Switch to the Markstage feature. Build. Run the tool again into `<scratch>/after`.
+  3. `diff -r` the two folders and **explain every difference**. A tag that is gone is a bug. A new tag needs a
+     reason. A moved tag is nothing.
+  4. **Delete the old code and the stored copies.** Delete the structured data stored in the pages that Markstage
+     now builds, or the page carries it twice. Change the converter too (`stripBuilt()` in `migration/convert/pages.mjs`
+     lists the types), or the next pages bring it back.
+  5. Update the templates and steps: point to the Markstage feature first, and keep a template only where
+     Markstage has no feature yet. Steps 03 and 04; the templates README.
+
+### 24. Never re-run the converter with `--force` over committed pages to prove it is unchanged
+
+- **What happened.** A builder changed the converter and wanted to show the pages did not change. They ran it with
+  `--force` over the pages in the site folder. `--force` means "replace a page even if it was edited", and another
+  builder had uncommitted edits in those pages. They were overwritten.
+- **What it cost.** The other builder's edits, made again by hand. Nothing had been committed, so git could not
+  bring them back.
+- **The rule now.** Prove it in a scratch folder: `node migration/convert/pages.mjs --all --out <scratch>`, then
+  `diff -r <scratch> src/content/pages`. `--out` writes nothing in the site. And `--force` now refuses a page that
+  has changes git has not committed (`migration/lib/target.mjs`, with a test), so it cannot do this again. Steps 05
+  and 09; builder rule 7.
+
+### 25. A half-built page must not break the shared build
+
+- **What happened.** A page that was only half built (not yet valid against the content schema) sat in the shared
+  folder. Astro reads every content file when it builds, so that one invalid file stopped every build, every
+  test and every dev server, for every builder, until it was fixed.
+- **What it cost.** Every builder blocked at once, and a hunt for whose file it was.
+- **The rule now.** Work in progress lives in a scratch copy of the site (a git worktree or a copy of the folder,
+  with its own `.astro` folder: see lesson 27). `--partial` runs write into it with `--out`, never into the shared
+  folder. A page goes into the shared folder only when `npm run build` passes in the scratch copy. The lead owns
+  the shared folder. Builder rules, "Working with several builders".
+
+### 26. Duplicate token names silently override
+
+- **What happened.** A builder added a new token and gave it a name the theme already had, so the same custom
+  property was set twice in `:root`. CSS does not complain: the later one wins. Sections that read the old
+  token moved, on two pages that were already finished, by up to 400 pixels.
+- **What it cost.** Two finished pages that had passed their checks were now wrong, and no build check named the
+  problem: the name existed, so nothing looked missing. Only a look at the pages found it.
+- **The rule now.** `templates/site/tools/check-components.mjs` (rule 7) fails the build when a custom property is
+  set twice in one block of a theme file, and when two blocks with the same selector (two `:root { }` blocks)
+  set it. The same name in a different place on purpose (a media query, a `[data-theme]` block) is allowed.
+  Test cases are in `templates/site/test/`. And a new builder rule: after you change a shared section or a token,
+  **run the QA on every finished page**, not only on the page you were working on. Builder rules, "Done means".
+
+### 27. Two dev servers share one content store
+
+- **What happened.** Astro keeps what it has read of the content in `.astro/data-store.json`, one file per
+  folder. Two dev servers ran on the same folder. The one still running the older fields (its schema) re-read a
+  page that had just changed and dropped its new fields.
+- **What it cost.** New fields that disappeared from pages without an error, and time spent finding out why.
+- **The rule now.** One dev server per folder, started and restarted by the lead only. After a change to the
+  schema (a new field, a new section type) the lead stops the main dev server, clears both
+  `.astro/data-store.json` files (lesson 15) and starts it again. A builder who needs a second server works in
+  a separate copy of the site (a git worktree), which has its own `.astro` folder. Builder rules, "Working with
+  several builders".
 
 ---
 

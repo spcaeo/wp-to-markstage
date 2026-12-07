@@ -89,10 +89,13 @@ Do these in order. Each item is one message from you; questions wait for the ans
    editable, stop and say so.
 2. **Markstage's features first.** A WordPress site uses WordPress's features, not raw PHP; a Markstage site uses
    Markstage's features, and Astro is only the engine underneath. Before you write site code for a job, read
-   Markstage's docs for a feature that does it (head kit, page types and frames, authors, topics, redirects,
-   `media index`, forms, locales, the WordPress importer) and say which doc you read. If a feature is missing, write
+   Markstage's docs for a feature that does it (head kit and head component, page types and frames, authors,
+   topics, redirects, release line, design check, `media index`, forms, locales, the WordPress importer) and say which doc you read. If a feature is missing, write
    it up as a generic Markstage improvement and (with the person's yes) open an issue on Markstage's GitHub **before** any site code; then
-   add only a small stop-gap, marked temporary. See `docs/principles.md`, rule 2.
+   add only a small stop-gap, marked temporary. **When Markstage ships the feature, switch the stop-gap to it**
+   (lesson 23): save the built head and `_redirects` first (`tools/snapshot-head.mjs`), switch, diff, explain every
+   difference, delete the old code and any stored copy (structured data Markstage now builds, in the pages and in
+   the converter). See `docs/principles.md`, rule 2.
 3. **Phase A first, phase B second.** Phase A rebuilds the site looking exactly like today. Phase B (a new look)
    starts only after phase A is checked, and after the theme-swap test passes.
 4. **Central parts and one theme file.** One shared component per pattern, with named variants. Every design value
@@ -100,13 +103,16 @@ Do these in order. Each item is one message from you; questions wait for the ans
    in three layers: primitives, semantic, component tokens. Components hold no literal design values; the build
    check (`tools/check-components.mjs`) fails the build otherwise. Inside the theme, a raw colour stands only in
    `--p-*`, `--color-*` or `--shadow-*`; every component token takes its colour as `var(--color-...)` or
-   `color-mix()` of those. A second landing page reuses the shared sections by options or variants the converter
-   sets from the old page's styles, not by new section types.
+   `color-mix()` of those. A token name is set once: the same custom property twice in one block of the theme
+   silently overrides (the check fails on it). After you change a shared section or a token, re-run QA on every
+   finished page, not only the one you were on. A second landing page reuses the shared sections by options or
+   variants the converter sets from the old page's styles, not by new section types.
 5. **Converters, not hand-typing.** Content comes from WordPress through code that can be re-run and never
    overwrites a page someone already edited in Markstage: articles through Markstage's WordPress importer,
    section-built pages through one converter per section type. The converter fails loudly: every block of a page
    is a section, known furniture listed in one place with its reason (`SKIP_BLOCKS`), or an error that lists it.
-   It never skips a block quietly.
+   It never skips a block quietly. Never re-run it with `--force` over committed pages to prove it is unchanged:
+   write to a scratch folder (`--out <scratch>`) and diff there. Work in progress stays out of the shared build.
 6. **Every address stays the same.** Same address, same trailing slash, same redirects, same SEO title,
    description, canonical, robots and structured data. Pages hidden from Google stay hidden. The new sitemap
    matches the old one.
@@ -122,10 +128,13 @@ Do these in order. Each item is one message from you; questions wait for the ans
 
 - **Step 03.** Part of the Markstage report is the ticked list "Markstage features to switch on first" and the list
   "What Markstage does not do yet", both in `docs/03-study-and-plan.md`. Read Markstage's own docs (`HEAD-KIT.md`,
-  `API-PAGE-TYPES.md`, `API-AUTHORS.md`, `API-LINKS.md`, `API.md` "The redirects hook", `CONFIG.md` "Forms",
-  `DEPLOY.md`, `IMPORT.md`) to fill it in. Show the person the list in simple words.
+  `API-PAGE-TYPES.md`, `API-AUTHORS.md`, `API-LINKS.md`, `REDIRECTS.md`, `RELEASES.md` "A site's own release line",
+  `DESIGN-TOKENS.md`, `SETTINGS-PAGE.md`, `API-SCHEMA.md`, `CONFIG.md` "Forms", `DEPLOY.md`, `IMPORT.md`) to fill it in. Show the person the list in simple words.
 - **Step 04.** Switch on `head`, `frames` and `pageTypes`, `authors`, `locales` and `forms` (one form id per form,
-  each with its own required fields) in `markstage.config.mjs`, and write the redirects hook (until it is built in).
+  each with its own required fields), `redirects: true` and `schema: { astro: true }` in `markstage.config.mjs`,
+  with Markstage's `<Head>` (`@markstage/astro/seo`) in the base layout, the release line from
+  `@markstage/astro/release` and `markstage check tokens` in the build. No SEO head component, redirects hook or
+  release script of your own. (On a Markstage older than 0.6.0 these are marked stop-gaps; step 03 lists them.)
   The release line's build number is the git commit count (`git rev-list --count HEAD`), never a counter file on
   one machine. Tracking (tag manager, analytics) is off in every build unless the real deploy sets
   `SITE_ENV=production` (`templates/site/tools/tracking-switch.mjs`); never open a local build with tracking on,
@@ -154,8 +163,9 @@ separate domain per country is a second site to run. The person decides. Write t
 - Before step 09, **split the pages by kind**: articles (flowing text, like blog posts) go through Markstage's
   WordPress importer with a rules file, dry run first; section-built pages (landing pages) go through converters.
   Find out which is which from a WordPress field that says the layout, or from the page's structure, show the two
-  counts, and get a yes. The importer cannot fill JSON sections yet. Redirects made by an SEO plugin are not in the
-  WordPress export: load them from the inventory's redirect list into the redirects hook's file.
+  counts, and get a yes. The importer's JSON-section rules (`"section": "hero"`, Markstage 0.6.0) are worth a try on
+  one page; our converters cover what they cannot say. Redirects made by an SEO plugin are not in the WordPress
+  export: import them from the plugin's CSV (`markstage-server redirects import`, dry run first).
 - Only then the rest, **in batches by template**, reusing the same section components and converters.
 - Say why, simply: "The first pages build the shared parts. Later pages reuse them. So a mistake shows up early,
   on one page, when it is cheap to fix, instead of on a hundred pages at the end."
@@ -183,8 +193,10 @@ Links to pages not converted yet are "not converted yet", not failures.
 
 - Ask the person first how many helpers at most (a helper uses memory on their computer). Suggest 3 or 4.
 - Put every rule in the helper's first brief: the rule card, "only the lead commits", "only the lead restarts the
-  dev server", "one headless browser each, closed at the end", "no secrets in messages", "say per claim: ran or
-  inferred", and "end with one line: Cleaned: ...".
+  dev server", "one dev server per folder: a second one gets its own copy of the site", "work in progress in a
+  scratch copy, never an invalid page in the shared folder", "never `--force` the converter over committed pages",
+  "one headless browser each, closed at the end", "no secrets in messages", "say per claim: ran or inferred", and
+  "end with one line: Cleaned: ...".
 
 ## Never
 

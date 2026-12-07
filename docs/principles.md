@@ -54,6 +54,11 @@ up once helps every site.
   yet, each with today's workaround.
 - The wizard looks in Markstage's docs for a feature before it writes site code, and says which doc it read.
 - A stop-gap in the site carries a comment: what it stands in for, and the Markstage issue it waits on.
+- **A stop-gap ends when the feature ships.** At every Markstage release, read the changelog and switch each
+  stop-gap the release covers: save the built head and `_redirects` first (`tools/snapshot-head.mjs`), switch, diff,
+  explain every difference, delete the old code and the stored copies (structured data the site no longer needs to
+  store), and change the converter too. On the real move, Markstage 0.6.0 shipped the head component, the redirects
+  store, the release line and the design-value check that the site had written for itself (lesson 23).
 - The rule is not "never write code". The design, the sections and the converters for your own page builder's
   blocks are yours. The rule is: do not build what Markstage already has, and do not build a missing generic
   feature only for this site.
@@ -142,7 +147,8 @@ pages) go through one converter per section type that you write. See step 09.
 for every page at once. On the real move, one converter fix gave about a hundred and forty pictures their correct sizes in one run.
 
 **How it is enforced.** `pages.mjs` keeps a copy of what it last wrote, and refuses to overwrite a changed page
-without `--force`. And it **fails loudly**: the page splitter (`migration/lib/split.mjs`) puts every top-level
+without `--force`, and `--force` refuses a page with changes git has not committed. A run to check the converter
+writes to a scratch folder (`--out`), never over the real pages (lesson 24). And it **fails loudly**: the page splitter (`migration/lib/split.mjs`) puts every top-level
 block of a page in one of three lists: a section for a converter, known page furniture left out on purpose
 (`SKIP_BLOCKS` in `migration/config.mjs`, one place, each with a reason, printed on every run), or "not
 recognised", which stops the run and lists the block with its classes and first words. A converter that skips what
