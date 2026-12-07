@@ -1,3 +1,8 @@
+---
+title: "Step 11. The new look (phase B)"
+description: "Give the site a new look by changing the theme file and the shared components, without touching the content."
+---
+
 # Step 11. The new look (phase B)
 
 **Goal:** the site gets a new look by changing the theme file and the shared components. The content files do
@@ -67,4 +72,8 @@ Copy its look, not its code: colours, fonts, sizes, spacing, radii, shadows, but
   into its pattern first.
 - **The reference site's code is not reusable.** Expected (see step 03). Its token values are what you need.
 
-Back to the [README](../README.md).
+Back to the [guide home](index.md).
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

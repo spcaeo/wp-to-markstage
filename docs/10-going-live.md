@@ -1,3 +1,8 @@
+---
+title: "Step 10. Going live"
+description: "Run the Markstage editor on your own server, set up forms, and switch your live address to the new site."
+---
+
 # Step 10. Going live
 
 **Goal:** the editor runs on your own server at `cms.<your-domain>`, the site is published from it, forms work,
@@ -88,3 +93,7 @@ Run against the built site on the preview server (`npm run build`, then `npm run
 breaks, you know which change did it. The wizard still asks you (you may prefer to restyle first).
 
 Next: [Step 11. The new look](11-new-look.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

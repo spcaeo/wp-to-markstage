@@ -1,3 +1,8 @@
+---
+title: "Wizard plan: the questions, in order"
+description: "The questions your AI assistant asks, one at a time, while it leads your WordPress to Markstage move, and where each answer goes."
+---
+
 # Wizard plan: the questions, in order
 
 The wizard is your AI coding assistant itself. There is no slash command and no plug-in to install. When you open
@@ -122,3 +127,7 @@ After question 16, the wizard builds the foundation and the home page (steps 04 
 |---|---|---|
 | 26 | The temporary WordPress account: delete it now? | Its password was typed into a chat |
 | 27 | Keep WordPress running read-only for a while, or switch it off? | A fallback during the first weeks |
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

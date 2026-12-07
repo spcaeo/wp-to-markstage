@@ -1,3 +1,8 @@
+---
+title: "Lessons learned"
+description: "What went wrong on a real WordPress to Markstage move, what it cost, and the rule that prevents it now."
+---
+
 # Lessons learned
 
 Every lesson below happened on the real move (one day, December 2026: a healthcare software company's site,
@@ -169,3 +174,7 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
 - **What happened.** The WordPress password was pasted into the chat to give access.
 - **The rule.** Give the AI a temporary admin account. Keep the login in private memory only, never in the
   project. Change or delete the account when the move is done.
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

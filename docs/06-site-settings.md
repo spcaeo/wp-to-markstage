@@ -1,3 +1,8 @@
+---
+title: "Step 06. Site settings: header, footer, popups, 404"
+description: "Make the header, footer, popups and 404 page editable in Markstage by clicking on the page."
+---
+
 # Step 06. Site settings: header, footer, popups, 404
 
 **Goal:** every word, picture and link in the parts that appear on every page (header, footer, popups, a phone
@@ -57,3 +62,7 @@ Test: edit one field in each part, save, and check the file changed only in that
   posts"). Move every one into settings. Search the components for plain text before you call this done.
 
 Next: [Step 07. Compare with live](07-compare-with-live.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

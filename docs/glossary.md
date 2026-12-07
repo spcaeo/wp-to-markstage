@@ -1,3 +1,8 @@
+---
+title: "Glossary"
+description: "Every technical word in the WordPress to Markstage guide, in plain English."
+---
+
 # Glossary
 
 Every technical word in this guide, in plain English.
@@ -52,3 +57,7 @@ Every technical word in this guide, in plain English.
 | **Wizard** | Your AI assistant, guided by `CLAUDE.md` or `AGENTS.md` in this folder, asking one question at a time and leading you through the steps. |
 | **Worktree** | A second working copy of the same git project, so two builders never share files. |
 | **x-default** | The hreflang entry for "anyone else". It points at the primary market. |
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

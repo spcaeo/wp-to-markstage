@@ -1,3 +1,8 @@
+---
+title: "Step 08. Checks before \"done\""
+description: "The checks every page must pass before it counts as done, and two more that prove the theme is ready."
+---
+
 # Step 08. Checks before "done"
 
 **Goal:** a page is only "done" when five checks pass, each one run and seen, not assumed. Ask for them for
@@ -65,3 +70,7 @@ one "Cleaned: ..." line.
   Ask for the "Cleaned:" line every time.
 
 Next: [Step 09. All other pages](09-all-other-pages.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

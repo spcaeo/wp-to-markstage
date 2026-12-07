@@ -1,3 +1,8 @@
+---
+title: "Principles"
+description: "The nine rules behind the WordPress to Markstage guide, why each one exists, and how a tool enforces it."
+---
+
 # Principles
 
 Nine rules shaped every step of the real move. Each one is here with why it exists and how a tool enforces it.
@@ -182,3 +187,7 @@ often the addresses. Built in from the start, a new market is a config line and 
 - **Say what was run.** Every report says per claim: ran, or inferred.
 - **Clean up.** Every helper closes its browser and stops what it started, and says "Cleaned: ...".
 - **Secrets stay private.** Logins live only in private memory, never in the project, a report or a commit.
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

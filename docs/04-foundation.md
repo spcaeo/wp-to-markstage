@@ -1,3 +1,8 @@
+---
+title: "Step 04. Foundation"
+description: "Set up the new site project: the pinned Markstage version, one theme file, the section framework and the build checks."
+---
+
 # Step 04. Foundation
 
 **Goal:** a new site project with everything that later work depends on: the pinned Markstage version, one theme
@@ -99,3 +104,7 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
   first commit. A session log can hold a password.
 
 Next: [Step 05. Build the first page](05-build-the-first-page.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

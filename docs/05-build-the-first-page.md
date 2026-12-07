@@ -1,3 +1,8 @@
+---
+title: "Step 05. Build the first page"
+description: "Rebuild the home page from your WordPress content, looking like today and fully editable in Markstage."
+---
+
 # Step 05. Build the first page
 
 **Goal:** the home page, rebuilt from the WordPress content, looking like today, every field editable in
@@ -81,3 +86,7 @@ it is ready for me to review in a fully working Markstage editor.
   makes its own. Keep only the one made from the FAQ section.
 
 Next: [Step 06. Site settings](06-site-settings.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

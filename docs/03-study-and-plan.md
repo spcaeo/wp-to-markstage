@@ -1,3 +1,8 @@
+---
+title: "Step 03. Study and plan"
+description: "Learn what Markstage can do, how your site looks and stores its content today, choose your markets, and agree the plan."
+---
+
 # Step 03. Study and plan
 
 **Goal:** before building, know three things: what Markstage can and cannot do, exactly how the site looks
@@ -101,3 +106,7 @@ get its own spelling, prices, phone numbers and local details. See principle 9 i
   Take screenshots of the top of each page, and measure the rest (see step 07).
 
 Next: [Step 04. Foundation](04-foundation.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

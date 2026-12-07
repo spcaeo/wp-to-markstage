@@ -1,3 +1,8 @@
+---
+title: "Step 01. Give access"
+description: "Let the AI log in to your WordPress, confirm what it can see, and keep the login private."
+---
+
 # Step 01. Give access
 
 **Goal:** the AI logs in to WordPress, confirms what it can see, and keeps the login private.
@@ -56,3 +61,7 @@ report, a commit or a message to another agent. Just save and say ok.
   when the move is done.
 
 Next: [Step 02. Inventory](02-inventory.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

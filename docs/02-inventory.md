@@ -1,3 +1,8 @@
+---
+title: "Step 02. Inventory the whole site"
+description: "Make one complete list of every page, type, menu, redirect and picture before anything is built."
+---
+
 # Step 02. Inventory the whole site
 
 **Goal:** one complete list of everything the site has, before anything is built. Every later step checks
@@ -93,3 +98,7 @@ the pages marked "hidden from Google" the ones you meant to hide?
   moves the field and re-runs; the script is built to be re-run.
 
 Next: [Step 03. Study and plan](03-study-and-plan.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

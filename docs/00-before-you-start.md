@@ -1,3 +1,8 @@
+---
+title: "Step 00. Before you start"
+description: "Get the tools, the logins and the main decisions ready before you move your WordPress site to Markstage."
+---
+
 # Step 00. Before you start
 
 **Goal:** have the tools, the logins and the main decisions ready, so the AI never waits on you mid-step.
@@ -82,3 +87,7 @@ missing. It picks the two ports and starts the progress file.
   account cannot see drafts, menus or redirects, so the inventory will be incomplete.
 
 Next: [Step 01. Give access](01-give-access.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

@@ -1,3 +1,8 @@
+---
+title: "Step 07. Compare with live: the QA check after every page"
+description: "An automatic QA check compares each new page with the live one, on a desktop and a phone, and tests that it can be edited."
+---
+
 # Step 07. Compare with live: the QA check after every page
 
 **Goal:** proof, by a machine, that each new page has everything the live page has, looks the same on a desktop
@@ -92,3 +97,7 @@ is not built for speed, so measuring it there would mislead.
 `npm run qa` lives in the new site's `tools/qa/`, copied from `templates/tools/qa/` in this guide.
 
 Next: [Step 08. Checks before "done"](08-done-checks.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

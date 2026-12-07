@@ -1,3 +1,8 @@
+---
+title: "Step 09. All other pages"
+description: "Build every other page from your inventory, with its SEO data, redirects and a matching sitemap."
+---
+
 # Step 09. All other pages
 
 **Goal:** every page in the inventory exists in the new site, editable in Markstage, with its SEO data, and
@@ -114,3 +119,7 @@ A page that is noindex is noindex in every market and emits no hreflang.
   (`templates/site/migration/lib/icons.mjs`), so writers can replace it.
 
 Next: [Step 10. Going live](10-going-live.md)
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.
