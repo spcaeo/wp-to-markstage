@@ -1,0 +1,19 @@
+{
+  "name": "wp-to-markstage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A step-by-step guide and tested templates to move a WordPress site to Markstage. This package.json only runs the tests of the templates.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test $(find templates -name \"*.test.mjs\" -not -path \"*/node_modules/*\")",
+    "test:py": "cd templates/inventory && python3 -m unittest discover"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.64.1"
+  }
+}

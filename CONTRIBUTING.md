@@ -44,18 +44,18 @@ Fixes to the docs, the wording, the templates and the tests are welcome as pull 
 
 ## Run the tests
 
-You need Node.js 24 and Python 3. Neither set of tests needs a network or a browser.
+You need Node.js 24 and Python 3. Neither set of tests needs a network or a browser. Install the two small
+packages the QA tool imports (playwright and axe-core; this does not download a browser), then run both sets:
 
 ```
-node --test $(find templates -name "*.test.mjs")
+npm ci
+npm test
+npm run test:py
 ```
 
-```
-cd templates/inventory && python3 -m unittest
-```
-
-Both must pass before you open a pull request. The same two commands run on every push (see
-`.github/workflows/test.yml`).
+`npm test` runs `node --test` over every `*.test.mjs` under `templates/`. `npm run test:py` runs
+`cd templates/inventory && python3 -m unittest`. Both must pass before you open a pull request. The same commands
+run on every push (see `.github/workflows/test.yml`).
 
 ## Pull requests
 
