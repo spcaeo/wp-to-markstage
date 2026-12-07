@@ -1,0 +1,28 @@
+---
+// One image tag for the whole site: width and height kept (no layout shift), lazy by default, eager for the
+// first screen. `field` binds the image for the Markstage editor (alt text and file are edited in the side panel).
+import type { Image } from '../../lib/cms/fields';
+import { bind } from '@markstage/astro/bind';
+
+interface Props {
+  image: Image;
+  field?: string;
+  class?: string;
+  eager?: boolean;
+  /** sizes hint for responsive layouts */
+  sizes?: string;
+}
+const { image, field, class: cls, eager = false, sizes } = Astro.props;
+---
+<img
+  class={cls}
+  src={image.src}
+  alt={image.alt ?? ''}
+  width={image.width}
+  height={image.height}
+  sizes={sizes}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding={eager ? 'sync' : 'async'}
+  fetchpriority={eager ? 'high' : undefined}
+  {...bind(field, 'image')}
+/>

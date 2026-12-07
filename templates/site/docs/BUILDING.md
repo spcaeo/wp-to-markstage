@@ -1,0 +1,63 @@
+# Building this site: rules for every change
+
+<!-- TEMPLATE. ADAPT: the site name, the paths, the port, and the list of shared files. Keep the rules. -->
+
+Phase A rebuilds the live site as it looks today, in Astro, fully edited in Markstage. Phase B will restyle it by
+changing the theme and the shared components only. Every rule below protects phase B.
+
+## The rules that never bend
+
+1. **Everything goes through Markstage. No shortcuts.** Every visible word, image and link comes from a content
+   file Markstage edits (`src/content/pages/*.json`, `navigation/main.json`, `settings/site.json`). No copy in an
+   `.astro` file. No raw HTML blobs stored as a page section. If something cannot be edited in Markstage, stop and
+   say so.
+2. **Tokens only.** Components read CSS custom properties from `src/styles/theme/<theme>.css`. No hex, `rgb()`,
+   or fixed radius or shadow inside a component. Need a new value? Add a token in your area of the theme file
+   (below your `@tokens:` anchor line), then use it. `tools/check-components.mjs` fails the build otherwise.
+3. **One component per pattern.** A section type is a folder `src/components/sections/<type>/` with `schema.ts`
+   (zod, `export default z.object({...})`) and `Section.astro`. Folders register themselves. Use **named variants**
+   (`z.enum([...])`) for real layout differences, never free-text style words, never a one-off copy of a component.
+4. **Bind every field for the editor.** Section components get `b` (binder) and `mark` as props
+   (`_shared/types.ts`). Text: `{...b('heading')}`; rich HTML: `{...b('lead','rich')}`; lists: `{...b('items','list')}`;
+   items inside lists: `b(\`items.${i}.title\`)`, or pass `field={b.path('button')}` to `Img` and `Button`. Spread
+   `mark` on the section's outer element.
+5. **Write every field in the file.** Markstage learns a page's fields from the file. A value that only comes from
+   a schema default is invisible in the editor. `src/lib/cms/explicit.ts` stops the build when one is missing;
+   fix the converter, not the check.
+6. **Reuse the shared parts:** `_shared/Section.astro` (band, container, eyebrow, heading, lead),
+   `ui/Button.astro`, `ui/Img.astro`, and the field shapes in `src/lib/cms/fields.ts` (image `{src, alt, width,
+   height}`, link `{text, href}`, button, tone, section head).
+7. **Converters, not hand-typing.** Each section type has `migration/convert/sections/<type>.mjs` exporting
+   `match(el)` and `convert(el, ctx)` (helpers in `migration/lib/html.mjs`). Content comes from the WordPress export
+   (`migration/export/*.json`), never typed by hand. While building: `node migration/convert/pages.mjs / --partial
+   --force`; the final run has no `--partial`.
+8. **Look the same as today.** Compare with the live site at 1440 px and 390 px. Scroll first so fade-ins finish,
+   and measure section edges. Keep the original spacing, sizes, hover and motion. Respect `prefers-reduced-motion`.
+9. **Accessible and light.** Real headings in order (one H1 per page), alt text kept, buttons are links or buttons,
+   keyboard works, small plain scripts only, `<details>` for accordions.
+
+## Shared files
+
+Owned by the lead: `src/lib/cms/*.ts`, `src/components/sections/SectionRenderer.astro`, `_shared/*`, `ui/*`,
+`src/styles/base.css`, `src/layouts/*`, `markstage.config.mjs`, `astro.config.mjs`. If you need a change there, make
+the smallest additive edit and list it in your handoff.
+
+## Working with several builders
+
+- **Only the lead commits**, listing paths explicitly. Builders never run `git add`, `commit`, `reset` or `stash`.
+- **Only the lead starts or restarts the local server** (127.0.0.1:18237). A new section folder needs a restart:
+  ask the lead, and check your work with `npx astro build` meanwhile.
+- **Stale content errors** (a field that no longer exists): the lead stops the server, deletes
+  `.astro/data-store.json` and `node_modules/.astro/data-store.json`, and starts it again.
+- **One headless browser per builder**, started and closed by that builder, pass or fail. Never close a browser you
+  did not open.
+
+## Done means
+
+1. `npm run build` passes (it runs the checks).
+2. `grep -c data-ms- dist/index.html` (and the other built pages you touched) is 0.
+3. In the editor: change one field on the page, Save, `git diff` shows only that field, then undo it.
+4. Measured against the live page at 1440 and 390 px.
+
+Every report says per claim: ran, or inferred. End with one line: "Cleaned: ..." (browsers closed, servers you
+started stopped by their own pid, scratch files and screenshots deleted).

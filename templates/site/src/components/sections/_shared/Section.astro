@@ -1,0 +1,41 @@
+---
+// The shell most sections use: the band (tone), the container, and the optional head (eyebrow, heading, lead).
+// A section component passes its value and binder and puts its own body in the slot. Reads tokens only.
+// Head fields are bound for the Markstage editor through `b`.
+import type { Binder } from '@markstage/astro/bind';
+
+interface Props {
+  value: { id?: string; tone?: string; eyebrow?: string; heading?: string; headingLevel?: number; lead?: string; align?: string };
+  b: Binder;
+  mark?: Record<string, string | undefined>;
+  /** extra class on the <section> (the component's own hook) */
+  class?: string;
+}
+const { value, b, mark = {}, class: cls = '' } = Astro.props;
+const H = `h${value.headingLevel ?? 2}` as 'h2';
+const hasHead = Boolean(value.eyebrow || value.heading || value.lead);
+---
+<section id={value.id} class:list={['sec', `sec--${value.tone ?? 'white'}`, cls]} {...mark}>
+  <div class:list={['wrap', value.align === 'center' && 'is-center']}>
+    {hasHead && (
+      <header class="sec-head">
+        {value.eyebrow && <p class="sec-head__eyebrow" {...b('eyebrow')}>{value.eyebrow}</p>}
+        {value.heading && <H class="sec-head__title" {...b('heading')} set:html={value.heading} />}
+        {value.lead && <div class="sec-head__lead rich" {...b('lead', 'rich')} set:html={value.lead} />}
+      </header>
+    )}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .sec-head { margin-bottom: var(--head-gap); }
+  .is-center .sec-head { text-align: center; }
+  .is-center .sec-head__title, .is-center .sec-head__lead { margin-inline: auto; max-width: var(--head-max); }
+  .sec-head__eyebrow {
+    font-size: var(--fs-eyebrow); font-weight: var(--fw-semibold); letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--color-muted); margin: 0 0 8px;
+  }
+  .sec-head__title { font-family: var(--font-heading); font-size: var(--fs-section); line-height: var(--lh-heading); color: var(--color-heading); margin: 0 0 14px; }
+  .sec-head__lead { font-size: var(--fs-lead); line-height: var(--lh-body); color: var(--color-muted); }
+</style>

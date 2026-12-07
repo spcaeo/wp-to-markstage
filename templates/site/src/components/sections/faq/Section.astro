@@ -1,0 +1,49 @@
+---
+// EXAMPLE section with a list: each row is a native <details>, rows share a `name` so opening one closes the others.
+// Shows how to bind a list (b('items', 'list')) and each item's fields (b(`items.${i}.question`)).
+// The FAQPage JSON-LD is built here from the same items; it is not stored in the content.
+import type { SectionProps } from '../_shared/types';
+
+type Props = SectionProps;
+const { value, index, b, mark } = Astro.props;
+const H = `h${value.headingLevel ?? 2}` as 'h2';
+const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+const jsonLd = value.structuredData
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: value.items.map((it: { question: string; answer: string }) => ({
+        '@type': 'Question',
+        name: plain(it.question),
+        acceptedAnswer: { '@type': 'Answer', text: plain(it.answer) },
+      })),
+    }).replace(/</g, '\\u003c')
+  : '';
+---
+<section id={value.id} class="faq sec" {...mark}>
+  <div class="wrap">
+    <H class="faq__title" {...b('heading')} set:html={value.heading} />
+    <div class="faq__list" {...b('items', 'list')}>
+      {value.items.map((it: { question: string; answer: string }, i: number) => (
+        <details class="faq__item" name={`faq-${index}`} open={value.openFirst && i === 0}>
+          <summary class="faq__q"><h3 class="faq__question" {...b(`items.${i}.question`)}>{it.question}</h3></summary>
+          <div class="faq__a rich" {...b(`items.${i}.answer`, 'rich')} set:html={it.answer} />
+        </details>
+      ))}
+    </div>
+  </div>
+  {jsonLd && <div class="faq__ld"><script type="application/ld+json" set:html={jsonLd} /></div>}
+</section>
+
+<style>
+  .faq__title { text-align: center; font-family: var(--font-heading); font-size: var(--fs-section); color: var(--color-heading); margin: 0 0 var(--head-gap); }
+  .faq__item { border-bottom: 1px solid var(--color-line); }
+  .faq__q { display: block; list-style: none; cursor: pointer; padding: 16px 40px 16px 0; position: relative; }
+  .faq__q::-webkit-details-marker { display: none; }
+  .faq__q::after { content: '+'; position: absolute; right: 8px; top: 12px; font-size: 24px; color: var(--color-heading); }
+  .faq__item[open] .faq__q::after { content: '\2212'; }
+  .faq__question { font-size: var(--fs-faq-q); font-weight: var(--fw-medium); color: var(--color-heading); margin: 0; }
+  .faq__q:hover .faq__question { color: var(--color-brand); }
+  .faq__q:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .faq__a { padding: 0 0 24px; color: var(--color-text); line-height: var(--lh-body); }
+</style>

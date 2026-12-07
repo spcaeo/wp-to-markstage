@@ -1,0 +1,20 @@
+---
+// Draws a page's sections in order, one component per `discriminant`. Section folders register themselves
+// (src/lib/cms/schemas.ts explains the folder contract), so this file never needs editing for a new type.
+import { sectionBinder, bindSection } from '@markstage/astro/bind';
+
+interface Props {
+  sections: { discriminant: string; value: Record<string, any> }[];
+}
+const { sections } = Astro.props;
+
+const components = import.meta.glob<{ default: any }>('./*/Section.astro', { eager: true });
+const byKind: Record<string, any> = Object.fromEntries(
+  Object.entries(components).map(([file, mod]) => [file.split('/').at(-2), mod.default]),
+);
+---
+{sections.map((s, i) => {
+  const C = byKind[s.discriminant];
+  if (!C) throw new Error(`SectionRenderer: no component for section type "${s.discriminant}" (src/components/sections/${s.discriminant}/Section.astro)`);
+  return <C value={s.value} index={i} b={sectionBinder(i)} mark={bindSection(i)} first={i === 0} />;
+})}

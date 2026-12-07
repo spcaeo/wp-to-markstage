@@ -1,0 +1,13 @@
+{
+  "//": "EXAMPLE scripts for the site's package.json. The checks run inside build, so a publish cannot skip them. Pin exact versions in dependencies (no ^ or ~).",
+  "scripts": {
+    "dev": "node tools/stamp-release.mjs --peek >/dev/null; [ -f src/lib/release.generated.json ] || node tools/stamp-release.mjs; astro dev --port 18237 --host 127.0.0.1",
+    "build": "node tools/check-components.mjs && node tools/stamp-release.mjs && astro build",
+    "check": "node tools/check-components.mjs",
+    "convert:pages": "node migration/convert/pages.mjs"
+  },
+  "devDependencies": {
+    "node-html-parser": "9.0.5",
+    "sharp": "0.35.6"
+  }
+}

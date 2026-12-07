@@ -1,0 +1,93 @@
+/*
+ * EXAMPLE theme: the ONE place for colours, fonts, sizes, radii, shadows, spacing and motion.
+ * ADAPT: replace every value with the ones measured from your live site (step 03, the look audit).
+ *
+ * Rules (tools/check-components.mjs enforces the first one):
+ *  - Components and layouts read only these custom properties. No hex, rgb() or hsl() inside a component.
+ *  - Three layers: primitives (--p-*), semantic roles (--color-*, --font-*, --fs-*), component tokens (--btn-*,
+ *    --cta-*, --sec-*). Components use semantic and component tokens, never primitives.
+ *  - A theme is a file that sets every name below. A new look (phase B) is a second file with the same names;
+ *    src/styles/index.css imports it instead. Content files never change for a restyle.
+ *  - Several builders at once: each adds its tokens under its own anchor line (below), so nobody edits the
+ *    same lines.
+ */
+
+:root {
+  /* ---------- primitives (the raw palette; only this file uses them) ---------- */
+  --p-blue-600: #2563eb;
+  --p-blue-800: #1e40af;
+  --p-blue-50: #eff6ff;
+  --p-slate-900: #0f172a;
+  --p-slate-700: #334155;
+  --p-slate-500: #64748b;
+  --p-slate-200: #e2e8f0;
+  --p-slate-50: #f8fafc;
+  --p-white: #ffffff;
+  --p-blue-glow: rgb(37 99 235 / 0.35);
+  --p-white-line: rgb(255 255 255 / 0.12);
+  --p-white-soft: rgb(255 255 255 / 0.8);
+
+  /* ---------- semantic roles ---------- */
+  --color-brand: var(--p-blue-600);
+  --color-brand-deep: var(--p-blue-800);
+  --color-heading: var(--p-slate-900);
+  --color-ink: var(--p-slate-900);
+  --color-text: var(--p-slate-700);
+  --color-muted: var(--p-slate-500);
+  --color-line: var(--p-slate-200);
+  --color-surface: var(--p-white);
+  --color-surface-tint: var(--p-blue-50);
+  --color-surface-grey: var(--p-slate-50);
+  --color-surface-dark: var(--p-slate-900);
+  --color-on-dark: var(--p-white);
+  --color-focus: var(--p-blue-800);
+
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  --fs-body: 16px;
+  --fs-lead: 18px;
+  --fs-eyebrow: 14px;
+  --fs-section: clamp(26px, 3vw, 38px);
+  --fs-faq-q: 20px;
+  --lh-body: 1.6;
+  --lh-heading: 1.25;
+
+  --container: 1280px;
+  --radius-card: 16px;
+  --shadow-card: 0 8px 24px rgb(15 23 42 / 0.08);
+  --dur: 0.2s;
+
+  /* ---------- component tokens ---------- */
+  /* bands (sections) */
+  --tone-white: var(--color-surface);
+  --tone-tint: var(--color-surface-tint);
+  --tone-grey: var(--color-surface-grey);
+  --tone-dark: var(--color-surface-dark);
+  --sec-pad-y: clamp(48px, 6vw, 84px);
+  --sec-pad-x: 20px;
+  --band-gap: 0px;
+  --head-gap: 40px;
+  --head-max: 860px;
+
+  /* buttons */
+  --btn-bg: var(--color-brand);
+  --btn-fg: var(--color-on-dark);
+  --btn-radius: 999px;
+  --btn-pad: 14px 26px;
+
+  /* call-to-action band (sections/cta) */
+  --cta-pad-y: clamp(56px, 7vw, 96px);
+  --cta-glow: var(--p-blue-glow);
+  --cta-glow-light: var(--p-blue-glow);
+  --cta-text: var(--p-white-soft);
+  --cta-light-bg: var(--color-surface-tint);
+  --cta-media-line: var(--p-white-line);
+
+  /* @tokens:builder-a  (builder A adds its tokens below this line) */
+
+  /* @tokens:builder-b  (builder B adds its tokens below this line) */
+}

@@ -1,0 +1,33 @@
+---
+// One button for the whole site. style: primary (filled), ghost (outline), text (underlined link).
+// action 'quote' opens the site's contact popup: give the popup component a listener for [data-quote].
+// `field` is the Markstage path of this button object (b.path('button')); its text is edited on the page.
+import type { Button } from '../../lib/cms/fields';
+import { bind } from '@markstage/astro/bind';
+
+interface Props {
+  button: Button;
+  field?: string;
+  class?: string;
+  /** hide the arrow icon */
+  plain?: boolean;
+}
+const { button, field, class: cls = '', plain = false } = Astro.props;
+const style = button.style ?? 'primary';
+const quote = button.action === 'quote';
+// a popup button keeps a real link for people without JavaScript (ADAPT: the id of your contact form)
+const href = quote && (!button.href || button.href === '#') ? '#contact-form' : button.href || '#';
+// links to other sites open in a new tab (Astro.site comes from astro.config.mjs)
+const ownHost = Astro.site?.host ?? '';
+const external = /^https?:\/\//.test(href) && !(ownHost && new URL(href).host === ownHost);
+---
+<a
+  class:list={['btn', `btn--${style}`, cls]}
+  href={href}
+  data-quote={quote ? '' : undefined}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+  {...bind(field, 'link')}
+><span {...bind(field ? `${field}.text` : undefined)}>{button.text}</span>{!plain && (
+  <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+)}</a>

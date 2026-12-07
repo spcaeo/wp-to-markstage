@@ -1,0 +1,17 @@
+---
+// The home page: the pages entry whose uri is "/" (src/content/pages/home.json), drawn section by section.
+// ADAPT: Base is your layout (header, footer, SEO head). Other pages use a [...slug].astro route the same way.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SectionRenderer from '../components/sections/SectionRenderer.astro';
+import { isLive } from '../lib/cms/live';
+import { assertExplicit } from '../lib/cms/explicit';
+
+const page = (await getCollection('pages', (p) => p.data.uri === '/' && isLive(p)))[0];
+if (!page) throw new Error('Home page content (uri "/") is missing from src/content/pages');
+assertExplicit(page); // every field must be written in the file, or the editor cannot show it
+const d = page.data;
+---
+<Base title={d.title} seo={d.seo}>
+  <SectionRenderer sections={d.sections} />
+</Base>
