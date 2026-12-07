@@ -25,6 +25,18 @@ export default {
     // (Markstage only edits fields under sections.<n> on the page; see the guide, step 06)
     { id: 'settings', label: 'Site settings', format: 'json', dir: 'src/content/settings', url: '/site-settings/', fields: { title: 'siteName' } },
   ],
+  // International SEO (skip this block for a one-market site). The primary market is at the root (prefix ''),
+  // every extra market is a copy of each page under its own folder. Keep it identical to SETTINGS in
+  // src/lib/seo/i18n.mjs (its test compares the two). `label` is the name on the Region switch in the editor;
+  // `variety` is the spelling a writer sees ("Editing the source text (US spelling)"). Each page then emits one
+  // hreflang link per market plus x-default, the same set on every copy (src/components/seo/LocaleHead.astro).
+  locales: [
+    { code: 'en-US', prefix: '', default: true, label: 'United States', variety: 'US' },
+    { code: 'en-CA', prefix: '/en-ca', label: 'Canada', variety: 'Canadian' },
+  ],
+  xDefault: 'en-US',
+  // a noindex page, or one whose canonical is another address, emits no hreflang (the keys the pages use)
+  hreflang: { robots: 'seo.robots', canonical: 'seo.canonical' },
   // The parts of the settings page may not be moved or removed (ADAPT: your part names).
   locks: {
     pages: Object.fromEntries(
