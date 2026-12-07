@@ -12,8 +12,10 @@
 //   match(el)            -> true when this element is that section (by its classes)
 //   convert(el, ctx)     -> the section's `value` object (fields as in src/components/sections/<type>/schema.ts)
 // The file name is the section type, the same as the folder name in src/components/sections/.
-// A section no converter claims stops the run with its classes and first words: no silent drop and no raw-HTML
-// fallback, because every field must be editable in Markstage.
+// The converter fails loudly. A section no converter claims, and any other block of the page that has text or a
+// picture and is neither a section nor known page furniture (SKIP_BLOCKS in ../config.mjs, each with a reason),
+// stops the run and is listed with its classes and first words: no silent drop and no raw-HTML fallback, because
+// every field must be editable in Markstage. What was skipped on purpose is printed too, with its reason.
 //
 // Pictures are downloaded once (lib/media.mjs), then every picture gets its real width and height from the file
 // (lib/sizes.mjs), so pages do not jump while pictures load.
@@ -25,11 +27,11 @@
 // (src/lib/cms/schemas.ts).
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parse } from 'node-html-parser';
 import { flush } from '../lib/media.mjs';
 import { sizeImages } from '../lib/sizes.mjs';
-import { SECTION_ROOT_CLASSES, ctxFor } from '../lib/html.mjs';
-import { EXPORT_FILES, PAGES_DIR, STAMP_DIR } from '../config.mjs';
+import { ctxFor } from '../lib/html.mjs';
+import { parse, splitPage, skippedSummary } from '../lib/split.mjs';
+import { SECTION_ROOT_CLASSES, SKIP_BLOCKS, EXPORT_FILES, PAGES_DIR, STAMP_DIR } from '../config.mjs';
 
 const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
 const args = process.argv.slice(2);
@@ -54,21 +56,6 @@ for (const f of EXPORT_FILES) {
   nodes.push(...(Array.isArray(data) ? data : data.data?.pages?.nodes ?? []));
 }
 if (all) uris = nodes.map((n) => n.uri);
-
-/** the outermost elements that are sections (not nested in another section) */
-function topSections(root) {
-  const out = [];
-  const walk = (el) => {
-    for (const c of el.childNodes) {
-      if (c.nodeType !== 1) continue;
-      const cls = (c.getAttribute('class') ?? '').split(/\s+/);
-      if (SECTION_ROOT_CLASSES.some((k) => cls.includes(k))) out.push(c);
-      else walk(c);
-    }
-  };
-  walk(root);
-  return out;
-}
 
 /** ADAPT: the SEO fields your plugin exports (this is Rank Math's shape from export_content.py). */
 function seoOf(wp) {
@@ -101,8 +88,11 @@ for (const uri of uris) {
   const root = parse(wp.content ?? '', { comment: false });
   root.querySelectorAll('style, script').forEach((e) => e.remove());
   const sections = [];
-  const problems = [];
-  topSections(root).forEach((el, i) => {
+  const { sections: els, skipped, unknown } = splitPage(root, { rootClasses: SECTION_ROOT_CLASSES, skip: SKIP_BLOCKS });
+  // everything the splitter did not recognise is a problem (nothing is dropped quietly)
+  const problems = unknown.map((u) => `not recognised: ${u}`);
+  if (skipped.length) console.log(`${uri}: left out on purpose (SKIP_BLOCKS): ${skippedSummary(skipped)}`);
+  els.forEach((el, i) => {
     const conv = converters.find((c) => c.match(el));
     if (!conv) {
       problems.push(`#${i} [${el.getAttribute('class')}] "${el.text.replace(/\s+/g, ' ').trim().slice(0, 80)}"`);
@@ -116,7 +106,7 @@ for (const uri of uris) {
   });
   if (!sections.length && !problems.length) problems.push('no sections found (check SECTION_ROOT_CLASSES in migration/config.mjs)');
   if (problems.length) {
-    console.error(`${uri}: ${problems.length} section(s) not converted:\n  ` + problems.join('\n  '));
+    console.error(`${uri}: ${problems.length} block(s) not converted:\n  ` + problems.join('\n  '));
     failures++;
     if (!partial) continue;
   }

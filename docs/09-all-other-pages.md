@@ -73,6 +73,20 @@ Two limits to say out loud:
 As in step 05: one converter per section type, reusing the existing section types and adding a new one only for
 a truly new pattern. These pages are always one at a time first, then in batches (next section).
 
+**Reuse by options, not by new types.** A landing page is often the home page's sibling: the same bands with a
+different colour, a picture on the other side, three columns instead of four. Do not make a new section type for
+that. Add an **option or variant** to the shared section (a fixed choice in its schema, such as `look`, `columns`
+or `picture side`), and let the **converter set it automatically from the old page's own styles** (a class on the
+old band, a column count it can see). The writer then sees a choice, not a copy. On the real move the second
+landing page of the same family needed **zero new section types**: only options on the existing ones. Before you
+add a type for a page, ask: which existing section is this, and which option is missing? If the answer is an
+option, add the option and the line in the converter that sets it.
+
+**The converter fails loudly.** It lists every top-level block of the page it did not turn into a section, and it
+stops. Only furniture that is listed in one place (`SKIP_BLOCKS` in `migration/config.mjs`, each with its reason)
+is left out, and the run prints what it left out. Read that list on the first page of every template: a new kind
+of page often brings a new block, and a quiet skip would lose a band without anyone knowing.
+
 ## The order: small first, then in batches
 
 1. **One page at a time, for the first 4 to 5 pages.** The home page is already done (step 05). Now take one page
@@ -178,6 +192,9 @@ A page that is noindex is noindex in every market and emits no hreflang.
 - A list: every URL from the inventory, its new file, its QA result, and its status (converted, redirected, or
   dropped on purpose with a reason).
 - The first page of each template checked by you in the editor; 3 pages per batch edited and saved.
+- The converter's report for each template shows no "not recognised" block, and what it left out on purpose
+  (each with its reason) is what you expected.
+- The second page of a template family needed no new section type, only options (or you know why it did).
 - The address check shows zero missing URLs and zero 404s, and every redirect lands where it did before.
 - The SEO comparison shows no lost titles, descriptions, canonicals or noindex settings.
 
@@ -192,7 +209,10 @@ A page that is noindex is noindex in every market and emits no hreflang.
   folders. Pick one pipeline per page kind and run `media index` for the files already on disk.
 - **A trailing slash lost.** Astro can build `/about` or `/about/`. Pick the one your old site uses, once, in
   the site's settings, and let the address check catch any page that differs.
-- **A pattern that is nearly the same.** Use a named variant on the existing section, not a copy of it.
+- **A pattern that is nearly the same.** Use a named variant or option on the existing section, not a copy of it.
+  Set it from the old page's own styles in the converter, so a batch of pages picks its variants by itself.
+- **The batch ran clean but a page is short of a band.** The splitter skipped something it did not know. The run
+  must list every block it did not recognise (step 05). If it did not, fix the splitter first, then re-run.
 - **Content stored outside WordPress.** Found in step 02 (on the real move: the testimonials). It needs its own
   converter or a one-time copy into a content file, still editable in Markstage.
 - **Pictures on another site.** The Markstage canvas only draws pictures the site serves itself. The converter

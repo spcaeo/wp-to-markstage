@@ -20,6 +20,18 @@ export const UPLOAD_HOSTS = [
  */
 export const SECTION_ROOT_CLASSES = ['wp-block-group', 'my-theme-section'];
 
+/**
+ * Page furniture the converter may leave out ON PURPOSE, in one place. Every top-level block of a page is either a
+ * section (SECTION_ROOT_CLASSES), a rule in this list, or an error: the run stops and lists every block it does not
+ * recognise, with its classes and first words. Nothing is dropped quietly. Each rule needs a `reason` (why is it
+ * safe to lose this?) and a `tag` or `classes`. Add a rule only after you have looked at what it matches.
+ * ADAPT: these two are examples of what a WordPress site often has.
+ */
+export const SKIP_BLOCKS = [
+  { classes: ['wp-block-spacer'], reason: 'empty spacer (the theme spaces its own sections)' },
+  { classes: ['sharedaddy', 'addtoany_share_save_container'], reason: 'share buttons from a plugin (not part of the design)' },
+];
+
 /** Which export files hold section-based pages (migration/export/<type>.json from export_content.py). */
 export const EXPORT_FILES = ['page.json'];
 

@@ -54,7 +54,10 @@ it is ready for me to review in a fully working Markstage editor.
   (`migration/convert/sections/<type>.mjs`) that reads that section's WordPress HTML.
 - Downloads every picture the page uses into `public/uploads/` (same folder names as WordPress), and reads each
   picture's real width and height from the file.
-- Runs the converter, which writes `src/content/pages/home.json`.
+- Runs the converter, which writes `src/content/pages/home.json`. The converter fails loudly: every top-level
+  block of the WordPress page is either a section, known page furniture the site left out on purpose
+  (`SKIP_BLOCKS` in `migration/config.mjs`, one line and one reason each), or listed as "not recognised" and the
+  run stops. It prints what it skipped, so nothing disappears quietly.
 - Restarts the local server so it sees the new section types.
 - Measures each section against the live page (see step 07).
 - Runs the QA check against the live home page (step 07) and fixes what it finds.
@@ -91,6 +94,10 @@ it is ready for me to review in a fully working Markstage editor.
 - **Pictures make the page jump.** WordPress HTML rarely has picture sizes. Without them the page jumps as
   pictures load, and sections measure shorter than live (about 1,000 pixels on the real home page). The
   converter must add each picture's size from the file (`templates/site/migration/lib/sizes.mjs`).
+- **The converter ran clean but a band is missing.** The splitter must never skip a block it does not
+  recognise without saying so. On the real move the first splitter did, and only the QA check against the live
+  page showed a missing section. Look at the list the converter prints ("not recognised", "left out on purpose")
+  after every run. Add a block to `SKIP_BLOCKS` only after you have looked at it, with the reason.
 - **Two FAQ blocks for Google.** WordPress may store FAQ structured data in the page, and the new FAQ section
   makes its own. Keep only the one made from the FAQ section.
 
