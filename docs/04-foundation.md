@@ -38,8 +38,10 @@ Build the foundation of the new site in conversion/site. Pages come later.
 - A theme-swap test (tools/theme-swap-test.mjs): a loud test theme must change every page, header, footer and
   popup; the real theme must still give exactly today's look (a baseline saved before values move into tokens).
 - The QA tool (npm run qa -- <path>) that cross-checks a page against the live page (see step 07).
-- Use the ports in conversion/PROGRESS.md: dev on <dev-port>, preview on <preview-port>, both with
-  --host 127.0.0.1, written into the package.json scripts.
+- The ports from conversion/PROGRESS.md: run node templates/tools/pick-port.mjs --port <dev-port> --write
+  conversion/site/package.json, which checks the dev port and the preview port (dev + 2) are still free and
+  writes them into the dev and preview scripts with --host 127.0.0.1. If they are taken, it picks new ones:
+  update conversion/PROGRESS.md.
 - The release line in the footer: version, build number, build time.
 - docs/BUILDING.md: the rules every builder follows.
 Use the templates in <path-to-this-guide>/templates as a starting point. Commit when the build passes.
@@ -60,7 +62,10 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
 - Writes the converter (`migration/convert/pages.mjs`) and its helpers for HTML, media and picture sizes.
 - Writes the checks into `npm run build`, so they cannot be skipped. Adds `npm run qa` and
   `npm run test:theme`.
-- Writes your two ports into the `dev` and `preview` scripts, each with `--host 127.0.0.1`, so the servers are
+- Runs `node templates/tools/pick-port.mjs --port <dev-port> --write conversion/site/package.json`. It checks the
+  dev port and the preview port (dev + 2) are still free (if not, it picks new ones, and the AI updates
+  `conversion/PROGRESS.md`), and rewrites the scripts to `astro dev --port <dev-port> --host 127.0.0.1` and
+  `astro preview --port <preview-port> --host 127.0.0.1`, replacing the starter's default port. The servers are
   reachable only from this computer.
 - Writes `docs/BUILDING.md` from `templates/site/docs/BUILDING.md`.
 - Builds two simple sections (for example a call-to-action band and a logo strip) to prove the pattern, then
@@ -85,8 +90,9 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
   by adding the value to the allow-list: add a token.
 - **Markets left for later.** Adding them after hundreds of pages are built means touching every page's head and
   the sitemap. Build them into the foundation now; a market with no copies yet costs nothing.
-- **The starter's port.** Markstage's starter comes with its own default port in `package.json`. Replace it with
-  your two ports from `conversion/PROGRESS.md`; do not pick new ones, so every session uses the same numbers.
+- **The starter's port.** Markstage's starter comes with its own default port in `package.json`. The
+  `--write` command above replaces it with your ports from `conversion/PROGRESS.md`. Every later session reads the
+  ports from there; never a common port.
 - **Versions "latest".** Pin every package to an exact version (for example `"astro": "7.4.4"`), so the site
   builds the same next month.
 - **Tool folders get committed.** Add `.claude/`, `.playwright-mcp/` and `test-results/` to `.gitignore` in the

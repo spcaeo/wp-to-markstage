@@ -52,12 +52,15 @@ Do these in order. Each item is one message from you; questions wait for the ans
 2. **Check the computer**, read-only: `node --version` (needs 22.23.4 or newer, or any 24), `git --version`,
    `python3 --version`. Say what is missing and how to get it, in plain steps. Install nothing without a yes.
 3. **Pick the ports yourself (step 0, no question).** A port is the number at the end of a local address, like the
-   `34417` in `http://127.0.0.1:34417/`. Run `node templates/tools/pick-port.mjs --count 2 --scan ..` and take the
-   two numbers it prints: the first for the dev server, the second for the preview server (the built site). Never
-   use common ports (3000, 4321, 5173, 8080 and the like). Say in one line which ports you picked and why
-   ("so this site never clashes with other programs on your computer"). In step 04, write these same two numbers
-   into the site's `dev` and `preview` scripts (`--port <n> --host 127.0.0.1`); never pick again, and never keep
-   the starter's default port.
+   `34417` in `http://127.0.0.1:34417/`. Run `node templates/tools/pick-port.mjs`; it prints a free odd 5-digit
+   port N. Write "Dev port: N, preview port: N+2" into `conversion/PROGRESS.md` (the preview server serves the
+   built site). Never use common ports (3000, 4321, 5173, 8080 and the like). Say in one line which ports you
+   picked and why ("so this site never clashes with other programs on your computer").
+   In step 04, once the site folder exists, run
+   `node templates/tools/pick-port.mjs --port N --write conversion/site/package.json`. It checks N and N+2 are
+   still free (if not, it picks new ones: update `PROGRESS.md`) and rewrites the scripts to
+   `astro dev --port N --host 127.0.0.1` and `astro preview --port N+2 --host 127.0.0.1`, replacing the
+   starter's default port.
 4. **Create `conversion/PROGRESS.md`** from `templates/PROGRESS.example.md`, with the ports filled in.
 5. **Ask the questions of Part 1 to Part 3 of `docs/wizard-plan.md`, one at a time, in that order**: the WordPress
    admin address, a login (temporary admin), two-factor, the live site address, the goal (same look only, or a
@@ -137,7 +140,8 @@ Links to pages not converted yet are "not converted yet", not failures.
 
 ## Ports and servers
 
-- Use only the ports in `conversion/PROGRESS.md`. They are written into the site's `package.json` scripts.
+- Every session reads the ports from `conversion/PROGRESS.md`. They are written into the site's `package.json`
+  scripts in step 04. Never a common port.
 - Servers listen on `127.0.0.1` only (`--host 127.0.0.1`), never on all addresses.
 - Start a server only when needed. Stop the ones you started (by their own process id) when the work is done.
 

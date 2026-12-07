@@ -18,9 +18,11 @@ The wizard does these itself and tells you in one line each:
 - Greets you and says what will happen.
 - Checks the computer, read-only: Node.js, git, Python 3.
 - **Picks the ports** (step 0). A port is the number at the end of a local address, like the `34417` in
-  `http://127.0.0.1:34417/`. The wizard runs `templates/tools/pick-port.mjs`, which picks a random odd 5-digit
-  number between 10001 and 59999 that nothing on your computer uses, and that no other project it can see has
-  claimed. It takes two: one for the dev server, one for the preview server. Common ports (3000, 4321, 5173,
+  `http://127.0.0.1:34417/`. The wizard runs `node templates/tools/pick-port.mjs`, which prints a random odd
+  5-digit number N between 10001 and 59999 that nothing on your computer uses, and that no other project it can
+  see has claimed. N is the dev server's port and N+2 the preview server's; the wizard writes "Dev port: N,
+  preview port: N+2" into the progress file. In step 04 it writes them into the site's scripts with
+  `node templates/tools/pick-port.mjs --port N --write conversion/site/package.json`. Common ports (3000, 4321, 5173,
   8080...) are never used, so this site never clashes with other programs. The servers listen only on
   `127.0.0.1` (this computer), never on the network.
 - Creates `conversion/PROGRESS.md` from `templates/PROGRESS.example.md`, with the ports in it.

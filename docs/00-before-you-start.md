@@ -33,20 +33,24 @@ So the AI picks the ports itself, once, before anything else:
 - A **random odd 5-digit number** between 10001 and 59999, never a common port.
 - **Checked free:** nothing is listening on it on this computer (`127.0.0.1` or `0.0.0.0`), and no other project
   it can see has written it in its settings. If it is taken, it tries the next odd number.
-- **Two of them:** one for the dev server (the site while it is being built) and one for the preview server (the
-  finished, built site).
-- **Written down:** into the new site's `package.json` scripts and into `conversion/PROGRESS.md`, so every later
-  session uses the same ones.
+- **Two of them:** the picked number N for the dev server (the site while it is being built), and N+2 for the
+  preview server (the finished, built site).
+- **Written down:** into `conversion/PROGRESS.md` now, and into the new site's `package.json` scripts in step 04,
+  so every later session uses the same ones.
 - **This computer only:** the servers listen on `127.0.0.1`, never on your network.
 
 The tool is `templates/tools/pick-port.mjs` (Node.js only, nothing to install):
 
 ```
-node templates/tools/pick-port.mjs --count 2 --scan ..
+node templates/tools/pick-port.mjs
 ```
 
-It prints two numbers, for example `34417 34419`. If it cannot find free ones after 50 tries, it says so and stops
-with an error. In these docs, `<dev-port>` and `<preview-port>` stand for your two numbers.
+It prints one free odd number N, for example `34417`. The wizard writes "Dev port: 34417, preview port: 34419"
+(N and N+2) into `conversion/PROGRESS.md`. If it cannot find a free port after 50 tries, it says so and stops with
+an error. In these docs, `<dev-port>` and `<preview-port>` stand for your two numbers.
+
+In step 04, once the site folder exists, the same tool checks the two ports are still free and writes them into
+the site's scripts (see step 04).
 
 ## What you give the AI
 
@@ -56,7 +60,7 @@ Paste this at the start of a fresh session:
 I want to move my WordPress website to Markstage (https://github.com/spcaeo/markstage), a Git-based editor for
 Astro sites. Before we start, please check my computer has Node.js 22.23.4 or newer, Python 3 and git, and tell
 me in simple words what is missing and how to get it. Do not install anything yet, and do not start the move.
-Then pick two free ports with templates/tools/pick-port.mjs (--count 2 --scan ..) and write them into
+Then pick a free port with node templates/tools/pick-port.mjs and write "Dev port: N, preview port: N+2" into
 conversion/PROGRESS.md (copy it from templates/PROGRESS.example.md). Never use a common port.
 ```
 
