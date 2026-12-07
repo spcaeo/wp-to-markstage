@@ -77,14 +77,16 @@ get its own spelling, prices, phone numbers and local details. See principle 10 
 - **Markstage report.** Reads the Markstage docs and code. On the real move, the key findings were:
   - Markstage was not on npm yet: install it from a copy, packed into the site's own `vendor/` folder, and lock
     ("pin") one exact version.
-  - Field types (a dropdown, a picture, a yes/no) come **only from a Keystatic config** today. Markstage does not
-    yet read Astro's own `zod` schemas (zod is the tool Astro uses to describe content). Without a Keystatic
-    config the editor guesses each field from the data in the content file, and the page's components mark each
-    editable element. So choice fields can show as free text, and "Add section" offers only the section types
-    already on that page. Plan for it (`explicit.ts`, step 04), and see the gaps list below.
+  - Field types (a dropdown, a picture, a yes/no): before Markstage 0.6.0 they came **only from a Keystatic
+    config**, and without one the editor guessed each field from the data in the content file (choice fields
+    showed as free text, and "Add section" offered only the section types already on that page; that is why the
+    template has `explicit.ts`, step 04). Markstage 0.6.0 reads Astro's own `zod` schemas (zod is the tool Astro
+    uses to describe content): `schema: { astro: true }` in `markstage.config.mjs` (docs/API-SCHEMA.md). Try it
+    first; keep `explicit.ts` until you have seen the editor show every field without it.
   - Its WordPress importer is the tool for **articles**: it writes Markdown or MDX, with a rules file that turns a
-    site's own blocks into MDX components. It cannot yet fill the JSON sections of a landing page, so
-    section-built pages need a converter written for your site (step 09).
+    site's own blocks into MDX components. Since 0.6.0 a rule can also fill the JSON sections of a landing page
+    (`"section": "hero"` in place of `component`, docs/IMPORT.md). Try that on one section-built page first;
+    keep the converter template (step 09) for what a rules file cannot say.
   - It has a "Design & Code" feature that shows the theme file as colour, font and size pickers in the editor.
     Promising for phase B, but test it before you rely on it.
 - **Look audit.** Groups every URL into templates (here: about a hundred and fifty URLs into about twenty templates, about a dozen real layouts),
@@ -101,34 +103,38 @@ few lines in `markstage.config.mjs`, not code.
 
 | Feature | What it gives you | What to switch on | When |
 |---|---|---|---|
-| **Head kit** (`docs/HEAD-KIT.md`) | Tracking codes (tag manager, analytics), `llms.txt`, a Markdown copy of every page for AI tools, feeds; the owner sets the codes in the editor, never in code | `head` in `markstage.config.mjs`, plus its settings file. Leave a tool's box empty if another tool already runs it (for example analytics inside the tag manager). **Tracking is off in every build except the real deploy** (step 04, step 10) | step 04 |
+| **Head kit** (`docs/HEAD-KIT.md`) | Tracking codes (tag manager, analytics), `llms.txt`, a Markdown copy of every page for AI tools, feeds, **`sitemap.xml` and `robots.txt`** (switched on in Site settings, Search & AI); the owner sets all of it in the editor, never in code | `head` in `markstage.config.mjs`, plus its settings file. Leave a tool's box empty if another tool already runs it (for example analytics inside the tag manager). **Tracking is off in every build except the real deploy** (step 04, step 10) | step 04 |
+| **The head component** (`docs/HEAD-KIT.md`, "The head component") | The whole `<head>` of a page from its own fields: title, description, robots, canonical, hreflang and x-default, icons, Open Graph, Twitter tags, and the **structured data (JSON-LD)**: organization, site, page, breadcrumbs, a FAQPage from each `faq` section, a VideoObject from each `video` section, and a type from a collection's `schema`. The owner sets the site's name, picture and icons (Social) and the company (Organization) in the editor. Every page gets a "Search and sharing" button | `import Head from '@markstage/astro/seo'` in the base layout, the `social` and `organization` head settings, and a `seo` setting on the pages collection. **No SEO head component of your own, and no structured data stored in a page** | step 04 |
 | **Page types and frames** (`docs/API-PAGE-TYPES.md`) | What each page is for (home, service, article, contact, plain), with a layout per type, a starting template, locks and checks (has a FAQ, links to its hub page) | `frames` and `pageTypes`, and `frameOf()` from `@markstage/astro/pages` in the base layout | step 04, before the second kind of page |
 | **Authors** (`docs/API-AUTHORS.md`) | An author file per person, author pages, an author picker in the editor; the importer creates them | `authors` | step 04, **before** any article import |
 | **Topics** (`docs/API-LINKS.md`) | A topic map, link suggestions both ways, link health, a "More on this topic" block | `topics`, one file per pillar page | after the articles are in |
-| **Redirects screen and hook** (`docs/API.md`, "The redirects hook") | The editor lists, adds and tests redirects, checks loops and chains, and records one by itself when a page moves | `redirects: {command}` in the config. **Nothing is built in**: the site writes a small hook (a script, about 60 lines, that lists, adds and removes redirects in one JSON file, and the build turns it into the host's redirect rules) | step 04 |
+| **Redirects** (`docs/REDIRECTS.md`) | A store in the repo (`src/site/redirects.json`), the Redirects screen (list, add, test, loops and chains, a redirect recorded by itself when a page moves), the **import of an SEO plugin's CSV** (Rank Math, Redirection) and of the old-id list the WordPress importer writes, and `_redirects` written at every build with chains followed | `redirects: true` in the config. **No hook of your own** (a hook written for an older Markstage keeps working; switch it, lesson 23) | step 04 |
+| **The release line** (`docs/RELEASES.md`, "A site's own release line") | `v1.2.0 · build 1424 · Dec 7, 2026 8:49 AM EST` for the footer: the version from `package.json`, the build number from the commit count, the time in `MARKSTAGE_TIME_ZONE`. The same on a laptop and on the server | `import { release } from '@markstage/astro/release'` in the footer. **No stamp script** | step 04 |
+| **The design-value check** (`docs/DESIGN-TOKENS.md`) | `markstage check tokens`: no raw colour or size typed into a component, every `var()` defined, every colour in a component token a semantic colour | `design: { tokens: ... }` in the config, `npm run check:tokens` in the build. The guide's `tools/check-components.mjs` stays for the rules it does not cover (fonts, weights, motion, a complete theme, duplicate tokens) | step 04 |
 | **`media index`** (`docs/API.md`, "Media") | Adds the picture files already on disk to the library (library, "used by", replace everywhere, alt text), without copying or moving them | `markstage-server media index` once the server is up. Keep the converter's picture folders; do not run a second import that stores the same picture again | step 10 (server up) |
 | **Forms** (`docs/CONFIG.md`, "Forms"; `docs/DEPLOY.md`, "Forms") | Messages in the Inbox, mail, a daily limit, a hidden trap field, a minimum-time check, the visitor's approximate place from a city database on the server (no key, nothing sent anywhere) | `forms`: **one form id per form**, each with its own `fields`, `required` and `min`. Do not post three forms to one id | step 04, step 06 |
 | **Locales** (`docs/CONFIG.md`, "Locales and hreflang") | A copy of every page per market, hreflang, `x-default`, a Region switch in the editor | `locales` (you decided the markets above) | step 04 |
+| **A settings page** (`docs/SETTINGS-PAGE.md`) | The header, footer and pop-ups edited where they stand, on a real page of the site, from one settings file | `settings: { collection, entry, page, parts }` in the config. Not the locked-parts workaround of step 06, which is for an older Markstage | step 06 |
+| **Field types from the site's zod schemas** (`docs/API-SCHEMA.md`) | A dropdown for an enum, "Add section" offering every section kind, an image or link picker, a free check with `markstage-server validate` | `schema: { astro: true }` in the config. Try it on a copy first; keep `explicit.ts` until the editor shows every field without it | step 04 |
 
 Tick each row as "on", "not needed (why)" or "waiting for the site's first X". Write the answer into
 `conversion/PROGRESS.md`.
 
 ## What Markstage does not do yet
 
-These are real gaps in Markstage (version 0.x) as found on the real move. Each has a workaround for today. A
-workaround is temporary: it carries a comment saying what it stands in for.
+These are real gaps in Markstage (version 0.x) as found on the real move and still there in 0.6.0 (7 December 2026).
+Each has a workaround for today. A workaround is temporary: it carries a comment saying what it stands in for.
+Earlier versions of this list also had the sitemap and `robots.txt`, structured data made from fields, field
+types from Astro's `zod` schemas and a settings page of its own: Markstage 0.6.0 has all four, so they moved up to
+the list above (lesson 23 says how to switch a stop-gap).
 
 | Missing in Markstage | Workaround today |
 |---|---|
-| **A sitemap and a `robots.txt`.** The head kit knows which pages are live, hidden or redirected, but does not write them | Astro's `@astrojs/sitemap` with a filter that leaves out noindex pages, and a plain `public/robots.txt`. The address check in step 10 compares the sitemap with the old one |
-| **Structured data (JSON-LD) made from fields.** Only the editor's "What Google sees" panel reads it | Build it inside the section component that owns it (an FAQ section writes its own FAQ data). Never store a raw JSON-LD blob in a page |
 | **File upload in forms.** Messages are text only | Keep the file's name only and make "decide about file upload" a go-live condition (step 10), or ask visitors to email the file |
 | **Bot checks other than Cloudflare Turnstile.** reCAPTCHA and hCaptcha are not there | Use Turnstile, which works today; or wait for a Markstage release |
-| **Field types from Astro's `zod` schemas.** Only a Keystatic config sets them | A build check that every field is written in the file (`explicit.ts`); document the allowed choices in the section's schema |
-| **A settings page of its own.** The editor accepts on-page edits only under `sections.<n>` | The locked-parts workaround in step 06, until Markstage has one |
 | **SVG files.** Upload, `media index` and the importer all refuse them | Keep logos and icons as files served by the site itself (step 09, `icons.mjs`), or turn them into WebP |
 
-Check Markstage's docs and issues first: a gap listed here may have been built since this was written.
+Check Markstage's docs, changelog and issues first: a gap listed here may have been built since this was written.
 
 ### When a feature is missing
 

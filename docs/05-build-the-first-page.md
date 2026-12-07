@@ -61,12 +61,14 @@ it is ready for me to review in a fully working Markstage editor.
 - Restarts the local server so it sees the new section types.
 - Measures each section against the live page (see step 07).
 - Runs the QA check against the live home page (step 07) and fixes what it finds.
-- Checks Markstage's docs before writing anything the site might get from Markstage itself (a head tag, a form
-  check, a redirect), as in principle 2.
+- Checks Markstage's docs before writing anything the site might get from Markstage itself (a head tag, structured
+  data, a form check, a redirect, the release line), as in principle 2.
+- Writes no structured data of its own: the FAQ section stores only its questions and answers, and `<Head>` builds
+  the data from them.
 - Opens the page in the editor, changes one word, saves, and checks that only that word changed in the file.
 - If you have more than one market: checks the home page in each market's copy (for example `/` and `/en-ca/`):
-  each has its own `lang`, a canonical to itself, and the same hreflang set plus `x-default`. The footer's
-  country switch goes to the same page in the other market.
+  each has its own `lang`, a canonical to itself, and the same hreflang set plus `x-default` (written by Markstage's
+  `<Head>`, not by site code). The footer's country switch goes to the same page in the other market.
 - Marks the home page "QA pass" in `conversion/PROGRESS.md`.
 
 ## How you check it worked
@@ -98,8 +100,15 @@ it is ready for me to review in a fully working Markstage editor.
   recognise without saying so. On the real move the first splitter did, and only the QA check against the live
   page showed a missing section. Look at the list the converter prints ("not recognised", "left out on purpose")
   after every run. Add a block to `SKIP_BLOCKS` only after you have looked at it, with the reason.
-- **Two FAQ blocks for Google.** WordPress may store FAQ structured data in the page, and the new FAQ section
-  makes its own. Keep only the one made from the FAQ section.
+- **Two FAQ blocks for Google.** WordPress may store FAQ structured data in the page, and Markstage's `<Head>`
+  builds its own FAQPage from the `faq` section. Keep only the one Markstage builds: the converter drops the
+  stored copy (`stripBuilt()` in `migration/convert/pages.mjs`). Do the same for the organization, site, page and
+  breadcrumb data, which `<Head>` also builds.
+- **A half-built page stops everyone.** Astro reads every content file, so one page that is not valid yet stops
+  every build and dev server. While you build a page, write it with `--partial --out <scratch>` or work in a scratch
+  copy of the site, and move the page into the shared folder only when the build passes there (lesson 25).
+- **"Prove" the converter did not change the pages.** Never with `--force` over the real pages (lesson 24). Use
+  `node migration/convert/pages.mjs --all --out <scratch>` and `diff -r <scratch> src/content/pages`.
 
 Next: [Step 06. Site settings](06-site-settings.md)
 

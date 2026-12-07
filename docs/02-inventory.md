@@ -96,8 +96,8 @@ the pages marked "hidden from Google" the ones you meant to hide?
 - **Leftovers.** Old tags and categories that belong to nothing live (several hundred tags here). Decide to drop them; do not
   migrate them by accident.
 - **Redirects are only here.** Redirects made in an SEO plugin (Rank Math, Redirection) are not in a WordPress
-  export file. This list is the only source for them, so keep `redirects.csv` safe; step 09 loads it into
-  Markstage's redirects hook.
+  export file. This list is the only source for them, so keep `redirects.csv` safe; step 09 imports it into
+  Markstage's redirects store.
 - **Small SEO gaps.** For example one page with no meta description. Note them; fix them in the new site.
 - **A GraphQL field fails.** Some fields error on some sites (menu locations, file size). The AI removes or
   moves the field and re-runs; the script is built to be re-run.

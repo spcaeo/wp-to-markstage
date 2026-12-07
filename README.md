@@ -156,8 +156,9 @@ More detail: [docs/00-before-you-start.md](docs/00-before-you-start.md).
 
 1. **Everything goes through Markstage.** Every word, picture and link must be editable there. No shortcuts.
 2. **Markstage's features first.** A WordPress site uses WordPress's features, not raw PHP; a Markstage site uses
-   Markstage's features (the head kit, page types, authors, redirects, forms, its WordPress importer), with Astro as
-   the engine underneath. If a feature is missing, write it up for Markstage before writing site code.
+   Markstage's features (the head kit and head component, page types, authors, redirects, the release line, forms,
+   its WordPress importer), with Astro as the engine underneath. If a feature is missing, write it up for Markstage
+   before writing site code, and when Markstage ships it, switch your stop-gap to it.
 3. **Two phases.** First rebuild the site so it looks exactly as it does today (phase A). Only then change the
    look (phase B).
 4. **Build for change.** One shared component per pattern, and one theme file that holds every design value
@@ -204,8 +205,8 @@ Also in `docs/`:
 ## The templates
 
 `templates/` holds the reusable pieces from the real move, cleaned of anything site-specific: the inventory
-script, the port picker, the progress file, the page converter and its helpers, the build checks, the release
-stamp, a theme file skeleton and the builders' rule file. Each file says at the top what you must change. See
+script, the port picker, the progress file, the page converter and its helpers, the build checks, a head snapshot
+tool, a theme file skeleton and the builders' rule file. Each file says at the top what you must change. See
 [templates/README.md](templates/README.md).
 
 ## How the wizard works

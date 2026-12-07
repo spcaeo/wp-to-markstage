@@ -143,8 +143,9 @@ For addresses, redirects, SEO and the sitemap:
 
 ```
 Keep every URL exactly as it is in the inventory, with the same trailing slash. Carry over every redirect from
-redirects.csv with the same target and code: load them into the redirects hook's file (step 04), because the
-WordPress export does not contain redirects made by an SEO plugin. Keep every page's title, description, canonical, robots, Open
+redirects.csv with the same target and code: import them into Markstage's redirects store (step 04, `redirects:
+true`; `markstage-server redirects import`, dry run first), because the WordPress export does not contain redirects
+made by an SEO plugin. Keep every page's title, description, canonical, robots, Open
 Graph tags and structured data; pages that are noindex stay noindex and stay out of the sitemap. Build the
 sitemap from the content so it lists the same URLs as the old one. Add a check that every URL in the old sitemap
 and the inventory either has a page or redirects to the same target as before: zero missing, zero 404s.
@@ -165,10 +166,13 @@ A page that is noindex is noindex in every market and emits no hreflang.
   setting to match the old site, and build every link the same way.
 - **Every redirect carries over**, with the same target and the same code (301 or 302). Redirects made in an SEO
   plugin (Rank Math, Redirection) sit in the plugin's own database table, so they are **not** in the WordPress
-  export file. The source is the inventory's redirect list (`redirects.csv`, step 02). Load it into the redirects
-  hook's file (step 04); the Redirects screen in the editor then shows, checks and tests every one.
-- **SEO data carries over**: title, description, canonical, robots, Open Graph tags and structured data, from
-  the inventory, into fields the editor can change.
+  export file. The source is the inventory's redirect list (`redirects.csv`, step 02), or the plugin's own CSV
+  export. Import it into the redirects store (step 04); the Redirects screen in the editor then shows, checks and
+  tests every one.
+- **SEO data carries over**: title, description, canonical, robots and Open Graph tags, from the inventory, into
+  fields the editor can change. Structured data is built by Markstage's `<Head>` from the page's fields (a FAQPage
+  from each `faq` section), so the converter does not store those types; the QA check compares the built types
+  with the live ones.
 - **Noindex pages stay noindex.** A page hidden from Google today stays hidden, and is left out of the sitemap.
 - **The sitemap matches the old one**: the same list of URLs. Pages dropped on purpose are listed, each with a
   reason, and redirect somewhere sensible.
@@ -177,11 +181,17 @@ A page that is noindex is noindex in every market and emits no hreflang.
 
 - Reuses sections. On the real move about a hundred and fifty URLs fell into about a dozen real layouts; most pages of one template
   had identical structure, so one converter per section type covers them all.
-- Uses the importer (MDX) for article pages and its own converters (JSON sections) for landing pages, after the
-  split above is agreed.
+- Uses the importer (MDX) for article pages and, for landing pages, either the importer's JSON-section rules
+  (`"section": "hero"`, Markstage 0.6.0, docs/IMPORT.md; try it on one page first) or its own converters (JSON
+  sections) for what a rules file cannot say, after the split above is agreed.
 - Keeps the WordPress id on each page, so the converter can be re-run safely and redirects can be traced.
-- Never overwrites a page that someone already edited in Markstage, unless told to (`--force`).
-- Loads the redirects from the inventory's redirect list into the hook's file, and adds a check that no old URL is lost.
+- Never overwrites a page that someone already edited in Markstage, unless told to (`--force`), and `--force` still
+  refuses a page with changes git has not committed. To check that a converter change leaves the pages as they are,
+  it writes to a scratch folder (`--out`) and diffs there (lesson 24).
+- Loads the redirects: imports the SEO plugin's CSV on the Redirects screen or with
+  `markstage-server redirects import <file> --from rankmath --dry` first (Markstage 0.6.0, docs/REDIRECTS.md), and the
+  old-id list the WordPress importer wrote (`--from ids`). Every row it cannot import is named. Adds a check that no
+  old URL is lost.
 - After the articles are in, switches on `topics` (one file per pillar page) and runs `markstage-server media index`
   so the library lists the picture files.
 

@@ -126,11 +126,14 @@ Run against the built site on the preview server (`npm run build`, then `npm run
   (Site settings › Tracking), not in code. Leave a box empty if another tool already runs that script. They are
   off in every build until the production switch above is set on the server. Never test with a local build that has
   tracking on: on the real move one browser test sent about 4 real visits into the live analytics.
-- **The sitemap and `robots.txt`.** Markstage does not write them yet (step 03, the gaps list). Use Astro's sitemap
-  with a filter for noindex pages and a plain `robots.txt`, and let the address check compare the sitemap with the
-  old one. When Markstage builds them into the head kit, switch to that.
-- **Redirects.** The ones made in an SEO plugin are not in the WordPress export. Check that the redirects hook's
-  file holds every row of the inventory's redirect list, and that the Redirects screen shows no loops or chains.
+- **The sitemap and `robots.txt`.** Markstage 0.6.0 writes them (head kit, docs/HEAD-KIT.md "Sitemap and
+  robots.txt", switched on in Site settings, Search & AI): only live, indexable pages, hreflang alternates, and one
+  block per AI crawler the owner keeps out. Let the address check compare the sitemap with the old one. On an older
+  Markstage, use Astro's sitemap with a filter for noindex pages and a plain `robots.txt` (a marked stop-gap).
+- **Redirects.** The ones made in an SEO plugin are not in the WordPress export. Check that the redirects store
+  (`src/site/redirects.json`) holds every row of the inventory's redirect list (the import names each row it
+  could not take: patterns, switched-off rows, a 410), that the built `_redirects` has the chains followed, and that
+  the Redirects screen shows no loops.
 - **Pictures in git.** Markstage keeps media in the repo. Use modern formats (WebP) and copy only used files.
 - **Markstage is pre-release (version 0.x).** Pin the version and test every upgrade on a copy first.
 

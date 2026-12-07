@@ -17,8 +17,11 @@ Ask for it, then test one edit in the footer yourself.
 ```
 Make every word, picture and link in the header, footer, popups, sticky phone bar and 404 page editable in
 Markstage, the same way as page sections: click on the words to edit them, side panel for the rest.
-Markstage has no settings page of its own yet. It edits on the canvas only fields inside a page's `sections`, so
-until it has one (this is a gap in Markstage, listed in step 03, not a feature to hide), do this:
+First read Markstage's docs/SETTINGS-PAGE.md. Markstage 0.6.0 and newer has a settings page of its own
+(`settings: { collection, entry, page, parts }` in `markstage.config.mjs`): the header, footer and pop-ups are
+edited on a real page, from one settings file. Use it, and skip everything below.
+Only if your Markstage is older than that: it edits on the canvas only fields inside a page's `sections`, so
+until you upgrade (a gap in Markstage; mark the workaround temporary, lesson 23), do this:
 - keep the settings file's title at the top, and move everything else into `sections`, one locked part per
   area (brand, header, footer, forms, popups, sticky bar, 404), each exactly once;
 - add a settings page (noindex, not in the sitemap) that draws every part, with the popups shown open;
@@ -53,8 +56,9 @@ Test: edit one field in each part, save, and check the file changed only in that
 - **Typing in the footer is ignored and Save does nothing.** This is what happened first on the real move.
   Markstage, for safety, only accepts edits on the page whose field path starts with `sections.<number>`. Fields
   at the top of a file can never be edited on the page. That is why the settings move into parts. This is a
-  workaround for a gap in Markstage. When Markstage gets a settings page of its own, the reshape script and the
-  parts can go; keep a comment in them that says so.
+  workaround for a gap in Markstage that 0.6.0 closed (`settings` in the config, docs/SETTINGS-PAGE.md). On 0.6.0
+  or newer, switch to it: save the built pages and the settings file first, switch, diff, and let the reshape
+  script and the locked parts go (lesson 23). Keep a comment in them that says so until then.
 - **"Add section" on the settings page.** It offers only the part names, and in the local editor it can add a
   duplicate part, which the build then refuses. The locks and the "exactly once" check protect you; tell your
   team not to add parts.

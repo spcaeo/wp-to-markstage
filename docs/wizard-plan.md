@@ -119,7 +119,7 @@ After question 16, the wizard builds the foundation and the home page (steps 04 
 | 20 | Spam protection: the built-in trap only, or add Cloudflare Turnstile? Your old site used reCAPTCHA, which Markstage does not have yet | Turnstile is the only captcha built in | add Turnstile |
 | 21 | Does your font licence cover the new site? | Paid web fonts | yes / check / use a free font |
 | 22 | Which tracking scripts must stay? | Found in the look audit | tag manager and analytics |
-| 23 | Which time zone for the release line in the footer? | The build time is shown in it | your local zone |
+| 23 | Which time zone for the release line in the footer? | The build time is shown in it (set as `MARKSTAGE_TIME_ZONE` in the build) | your local zone |
 | 24 | Go live with today's look first, then restyle? Or restyle first? | One change at a time is safer | today's look first (recommended) |
 | 25 | When should the live address switch? | Your team's calendar | a quiet weekday morning |
 
