@@ -2,8 +2,11 @@
  * EXAMPLE theme: the ONE place for colours, fonts, sizes, radii, shadows, spacing and motion.
  * ADAPT: replace every value with the ones measured from your live site (step 03, the look audit).
  *
- * Rules (tools/check-components.mjs enforces the first one):
- *  - Components and layouts read only these custom properties. No hex, rgb() or hsl() inside a component.
+ * Rules (tools/check-components.mjs enforces them inside every build; tools/theme-swap-test.mjs proves them):
+ *  - Components, layouts and pages read only these custom properties. No literal design value inside a component:
+ *    no colour, font, size, line height, letter spacing, weight, radius, shadow, motion time or easing, and no
+ *    px or rem in padding, margin or gap (use a --space-* step; 0, auto, % and em are fine).
+ *  - Every token a component uses must be set here (a typo fails the build).
  *  - Three layers: primitives (--p-*), semantic roles (--color-*, --font-*, --fs-*), component tokens (--btn-*,
  *    --cta-*, --sec-*). Components use semantic and component tokens, never primitives.
  *  - A theme is a file that sets every name below. A new look (phase B) is a second file with the same names;
@@ -55,11 +58,23 @@
   --fs-faq-q: 20px;
   --lh-body: 1.6;
   --lh-heading: 1.25;
+  --tracking-eyebrow: 0.14em;
+
+  /* spacing scale: padding, margin and gap in components use these steps only (a number is the px value) */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-56: 56px;
 
   --container: 1280px;
   --radius-card: 16px;
   --shadow-card: 0 8px 24px rgb(15 23 42 / 0.08);
   --dur: 0.2s;
+  --ease-soft: ease-in-out;
 
   /* ---------- component tokens ---------- */
   /* bands (sections) */
@@ -78,6 +93,7 @@
   --btn-fg: var(--color-on-dark);
   --btn-radius: 999px;
   --btn-pad: 14px 26px;
+  --btn-ghost-ring: inset 0 0 0 1px currentColor;
 
   /* call-to-action band (sections/cta) */
   --cta-pad-y: clamp(56px, 7vw, 96px);
@@ -86,6 +102,12 @@
   --cta-text: var(--p-white-soft);
   --cta-light-bg: var(--color-surface-tint);
   --cta-media-line: var(--p-white-line);
+  --cta-media-radius: 18px;
+  --cta-title-sm: 24px;
+  --cta-glow-dur: 14s;
+
+  /* FAQ (sections/faq) */
+  --faq-icon-size: 24px;
 
   /* @tokens:builder-a  (builder A adds its tokens below this line) */
 

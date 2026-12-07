@@ -1,0 +1,2 @@
+@font-face { font-family: 'X'; font-weight: 400; src: url(x.woff2); }
+body { font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-ink); }

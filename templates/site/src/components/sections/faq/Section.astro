@@ -38,12 +38,12 @@ const jsonLd = value.structuredData
 <style>
   .faq__title { text-align: center; font-family: var(--font-heading); font-size: var(--fs-section); color: var(--color-heading); margin: 0 0 var(--head-gap); }
   .faq__item { border-bottom: 1px solid var(--color-line); }
-  .faq__q { display: block; list-style: none; cursor: pointer; padding: 16px 40px 16px 0; position: relative; }
+  .faq__q { display: block; list-style: none; cursor: pointer; padding: var(--space-16) var(--space-40) var(--space-16) 0; position: relative; }
   .faq__q::-webkit-details-marker { display: none; }
-  .faq__q::after { content: '+'; position: absolute; right: 8px; top: 12px; font-size: 24px; color: var(--color-heading); }
+  .faq__q::after { content: '+'; position: absolute; right: 8px; top: 12px; font-size: var(--faq-icon-size); color: var(--color-heading); }
   .faq__item[open] .faq__q::after { content: '\2212'; }
   .faq__question { font-size: var(--fs-faq-q); font-weight: var(--fw-medium); color: var(--color-heading); margin: 0; }
   .faq__q:hover .faq__question { color: var(--color-brand); }
   .faq__q:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-  .faq__a { padding: 0 0 24px; color: var(--color-text); line-height: var(--lh-body); }
+  .faq__a { padding: 0 0 var(--space-24); color: var(--color-text); line-height: var(--lh-body); }
 </style>

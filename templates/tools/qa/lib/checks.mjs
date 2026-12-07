@@ -169,18 +169,26 @@ export function checkHeadings(live, local, cfg) {
 }
 
 /* ---------- links ---------- */
+/** does the link's own path end with a slash (a site link other than the home page)? */
+function hasSlash(raw, base) {
+  try { const p = new URL(raw, base).pathname.replace(/\/index\.html?$/i, '/'); return p.length > 1 && p.endsWith('/'); } catch { return false; }
+}
+
 export function prepLinks(page, links, cfg, hosts) {
-  // href="#" is a placeholder (menu toggles), not a link to compare.
-  return links.filter((l) => l.raw.trim() !== '#').map((l) => ({
+  //   // Menu toggles are not links: href="#", javascript:, or a "#something" link that opens or closes something.
+  const toggle = (l) => { const r = l.raw.trim(); return r === '#' || /^javascript:/i.test(r) || (r.startsWith('#') && l.toggle); };
+  return links.filter((l) => !toggle(l)).map((l) => ({
     text: normText(l.text),
     href: normUrl(l.raw, page.url, hosts),
     internal: isInternal(l.raw, page.url, hosts),
+    slash: hasSlash(l.raw, page.url),
     target: l.target.toLowerCase(),
     rel: l.rel.toLowerCase(),
   }));
 }
 
-export function compareLinks(L, R) {
+export function compareLinks(L, R, opts = {}) {
+  const slashRule = opts.trailingSlash || 'keep';
   const k = (l) => `${l.text}\u0001${l.href}`;
   const mapR = new Map(R.map((l) => [k(l), l]));
   const mapL = new Map(L.map((l) => [k(l), l]));
@@ -197,6 +205,14 @@ export function compareLinks(L, R) {
     const i = extra.findIndex((e) => e.href === m.href);
     if (i >= 0) { changed.push({ kind: 'text', text: m.text, live: m.text, local: extra[i].text, href: m.href }); extra.splice(i, 1); missing = missing.filter((x) => x !== m); }
   }
+  // the same page, but with and without a trailing slash: a URL difference (rule 'keep') or a note (rule 'ignore')
+  const slashNotes = [];
+  for (const l of mapL.values()) {
+    const r = mapR.get(k(l));
+    if (!r || !l.internal || !!l.slash === !!r.slash) continue;
+    const entry = { kind: 'slash', text: l.text, live: l.href + (l.slash ? '/' : ''), local: r.href + (r.slash ? '/' : '') };
+    (slashRule === 'ignore' ? slashNotes : changed).push(entry);
+  }
   // new tab / nofollow on external links, matched by target
   const attr = [];
   for (const l of mapL.values()) {
@@ -210,20 +226,21 @@ export function compareLinks(L, R) {
     if (lb !== rb) attr.push({ text: l.text, href: l.href, what: `opens in new tab: live ${lb ? 'yes' : 'no'}, local ${rb ? 'yes' : 'no'}` });
     if (ln !== rn) attr.push({ text: l.text, href: l.href, what: `nofollow: live ${ln ? 'yes' : 'no'}, local ${rn ? 'yes' : 'no'}` });
   }
-  return { liveCount: mapL.size, localCount: mapR.size, same: mapL.size - missing.length - changed.length, missing, extra, changed, attr };
+  return { liveCount: mapL.size, localCount: mapR.size, same: mapL.size - missing.length - changed.length, missing, extra, changed, attr, slashNotes };
 }
 
 export function linksMd(r) {
   let md = '';
   if (r.missing.length) md += `\n#### On the live page, missing on local (${r.missing.length})\n\n` + table(['Link text', 'Live target'], r.missing.map((l) => [l.text || '(no text)', l.href]), 300);
-  if (r.changed.length) md += `\n#### Changed (${r.changed.length})\n\n` + table(['Link text', 'What changed', 'Live', 'Local'], r.changed.map((c) => [c.text || '(no text)', c.kind === 'target' ? 'goes somewhere else' : 'different words', c.live, c.local]), 300);
+  if (r.changed.length) md += `\n#### Changed (${r.changed.length})\n\n` + table(['Link text', 'What changed', 'Live', 'Local'], r.changed.map((c) => [c.text || '(no text)', c.kind === 'target' ? 'goes somewhere else' : c.kind === 'slash' ? 'same page, trailing slash differs (URL difference)' : 'different words', c.live, c.local]), 300);
   if (r.attr.length) md += `\n#### External link settings differ (${r.attr.length})\n\n` + table(['Link text', 'Target', 'Difference'], r.attr.map((a) => [a.text || '(no text)', a.href, a.what]), 300);
+  if (r.slashNotes && r.slashNotes.length) md += `\n#### Trailing slash differs, accepted by the rule (${r.slashNotes.length})\n\n` + table(['Link text', 'Live', 'Local'], r.slashNotes.map((c) => [c.text || '(no text)', c.live, c.local]), 300);
   if (r.extra.length) md += `\n#### On local only (${r.extra.length})\n\n` + table(['Link text', 'Local target'], r.extra.map((l) => [l.text || '(no text)', l.href]), 300);
   return md;
 }
 
 export function checkLinks(live, local, cfg, hosts) {
-  const r = compareLinks(prepLinks(live, live.main.links, cfg, hosts), prepLinks(local, local.main.links, cfg, hosts));
+  const r = compareLinks(prepLinks(live, live.main.links, cfg, hosts), prepLinks(local, local.main.links, cfg, hosts), cfg);
   const bad = r.missing.length + r.changed.length + r.attr.length;
   const status = bad ? 'fail' : r.extra.length ? 'warn' : 'pass';
   const headline = [
@@ -231,7 +248,7 @@ export function checkLinks(live, local, cfg, hosts) {
     bad ? `${r.missing.length} missing, ${r.changed.length} changed, ${r.attr.length} with different new-tab or nofollow settings.` : 'No link is missing or changed.',
     ...(r.extra.length ? [`${r.extra.length} links exist only here.`] : []),
   ];
-  const md = `Links are cleaned up first: links to our own hosts (siteHosts in config.mjs) become site paths, trailing slashes are ignored. Live: ${r.liveCount} different links, local: ${r.localCount}.\n` + linksMd(r);
+  const md = `Links are cleaned up first: links to our own hosts (siteHosts in config.mjs) become site paths; a trailing slash only decides whether two links are the same page (trailingSlash in config.mjs). Live: ${r.liveCount} different links, local: ${r.localCount}.\n` + linksMd(r);
   return result('links', 'Links (every href in main)', status, headline, { live: r.liveCount, local: r.localCount, same: r.same, missing: r.missing.length, extra: r.extra.length, changed: r.changed.length, attributes: r.attr.length }, md, r);
 }
 
@@ -360,7 +377,7 @@ export function checkChrome(live, local, cfg, hosts) {
       if (a && !b) { worst = 'fail'; head.push(`The ${area} was not found on the local page.`); }
       continue;
     }
-    const lr = compareLinks(prepLinks(live, a.links, cfg, hosts), prepLinks(local, b.links, cfg, hosts));
+    const lr = compareLinks(prepLinks(live, a.links, cfg, hosts), prepLinks(local, b.links, cfg, hosts), cfg);
     const tr = compareBlocks(a.blocks, b.blocks, cfg.changedMinSimilarity);
     const bad = lr.missing.length + lr.changed.length + lr.attr.length + tr.missing.length + tr.changed.length;
     const st = bad ? 'fail' : lr.extra.length || tr.extra.length ? 'warn' : 'pass';
@@ -374,7 +391,7 @@ export function checkChrome(live, local, cfg, hosts) {
       const legal = (arr) => arr.filter((l) => re.test(l.text) || re.test(l.href));
       const ll = legal(prepLinks(live, a.links, cfg, hosts));
       const lc = legal(prepLinks(local, b.links, cfg, hosts));
-      const r = compareLinks(ll, lc);
+      const r = compareLinks(ll, lc, cfg);
       const lbad = r.missing.length + r.changed.length;
       if (lbad && rank.fail > rank[worst]) worst = 'fail';
       head.push(`legal links: ${r.liveCount} on live, ${r.missing.length} missing and ${r.changed.length} changed here.`);

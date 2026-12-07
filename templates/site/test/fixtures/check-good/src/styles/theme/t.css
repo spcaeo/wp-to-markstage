@@ -1,0 +1,12 @@
+:root {
+  --fs-body: 16px;
+  --lh-body: 1.5;
+  --font-body: sans-serif;
+  --fw-bold: 700;
+  --radius-card: 8px;
+  --shadow-card: 0 1px 2px #000;
+  --dur: 0.3s;
+  --ease: ease;
+  --color-ink: #111;
+  --space-8: 8px;
+}

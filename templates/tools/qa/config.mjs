@@ -1,7 +1,9 @@
 // QA settings. Nothing here is specific to one page. Every value can be changed with a flag
 // (see run.mjs --help) or with a JSON file passed as --config <file>.
-// ADAPT: liveOrigin, siteHosts, mainSelectors, bandSelector, revealSelectors, storage, the ignore lists, markets.
-// The dev and preview ports are read from this site's package.json (written once by tools/pick-port.mjs --write).
+// ADAPT: liveOrigin, siteHosts, mainSelectors, bandSelector, revealSelectors, iconSelectors, toggleSelector,
+// trailingSlash, storage, the ignore lists, markets.
+// The dev and preview ports are read from this site's package.json (written once by
+// `node tools/pick-port.mjs --port <N> --write package.json`).
 import fs from 'node:fs';
 
 const pkg = (() => {
@@ -13,7 +15,7 @@ const local = (script) => (portOf(script) ? `http://127.0.0.1:${portOf(script)}`
 export const defaults = {
   // The two sites to compare. A path such as "/about" is appended to each.
   liveOrigin: 'https://www.example.com', // ADAPT: the address of the site as it is today
-  localOrigin: local('dev'), // the dev server (empty = no port in package.json yet: run node tools/pick-port.mjs --write)
+  localOrigin: local('dev'), // the dev server (empty = no port in package.json yet)
 
   // Hosts that count as "our own site" when links are turned into site-relative paths.
   // The live and local hosts are added automatically.
@@ -32,8 +34,11 @@ export const defaults = {
   faqSelector: '[class*="faq" i] details, [id*="faq" i] details',
   // Icons drawn by CSS (mask-image or background-image) count as images automatically. Elements matching
   // these selectors count as icons too; their address is also read from the attributes in iconSrcAttrs.
-  iconSelectors: ['.disc__ic'],
+  // ADAPT: icons drawn as CSS masks would otherwise show as "missing images"; list their class here, e.g. ['.icon', '.card__ic'].
+  iconSelectors: [],
   iconSrcAttrs: ['data-icon', 'data-src'],
+  // A "#something" link matching this is a menu toggle, not a link (href="#" and javascript: always are).
+  toggleSelector: '[aria-controls],[aria-expanded],[role="button"],[data-toggle],[data-bs-toggle]',
   // Anything inside main that matches this is ignored by the content checks.
   excludeSelector: '',
   // Footer links whose text or href matches this are listed as "legal links".
@@ -81,6 +86,11 @@ export const defaults = {
   navTimeoutMs: 45000,
   idleWaitMs: 8000,
   politeDelayMs: 1500, // pause between page loads on the live site
+
+  // Trailing slash. 'keep': the new site must keep each link's slash as on live; the same page with and without a slash
+  // is reported as a URL difference (not as a missing link). 'ignore': the slash does not matter (only a note).
+  // Use 'keep' when the site has a trailing-slash rule (Markstage/Astro `trailingSlash`), so addresses stay identical.
+  trailingSlash: 'keep',
 
   // International SEO (skip with fewer than two markets). Same list as `locales` in markstage.config.mjs: the primary
   // market has an empty folder, every other market is a copy of each page under its folder. Paths under a folder are

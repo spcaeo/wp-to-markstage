@@ -1,6 +1,7 @@
 # Building this site: rules for every change
 
-<!-- TEMPLATE. ADAPT: the site name, the paths, the port, and the list of shared files. Keep the rules. -->
+<!-- TEMPLATE. ADAPT: the site name, the paths, the two ports (from conversion/PROGRESS.md), and the list of
+     shared files. Keep the rules. -->
 
 Phase A rebuilds the live site as it looks today, in Astro, fully edited in Markstage. Phase B will restyle it by
 changing the theme and the shared components only. Every rule below protects phase B.
@@ -11,9 +12,13 @@ changing the theme and the shared components only. Every rule below protects pha
    file Markstage edits (`src/content/pages/*.json`, `navigation/main.json`, `settings/site.json`). No copy in an
    `.astro` file. No raw HTML blobs stored as a page section. If something cannot be edited in Markstage, stop and
    say so.
-2. **Tokens only.** Components read CSS custom properties from `src/styles/theme/<theme>.css`. No hex, `rgb()`,
-   or fixed radius or shadow inside a component. Need a new value? Add a token in your area of the theme file
-   (below your `@tokens:` anchor line), then use it. `tools/check-components.mjs` fails the build otherwise.
+2. **Tokens only.** Components read CSS custom properties from `src/styles/theme/<theme>.css`, in three layers
+   (primitives, semantic roles, component tokens; components read only the last two). No literal design value
+   inside a component, layout or page: no colour, font family, font size, line height, letter spacing, weight,
+   radius, shadow, motion time or easing, and no px or rem in padding, margin or gap (use a `--space-*` step;
+   0, auto, % and em are fine). Need a new value? Add a token in your area of the theme file (below
+   your `@tokens:` anchor line), then use it. `tools/check-components.mjs` fails the build otherwise; do not add
+   to its allow-list to get past it. The theme-swap test (`npm run test:theme`) must keep passing.
 3. **One component per pattern.** A section type is a folder `src/components/sections/<type>/` with `schema.ts`
    (zod, `export default z.object({...})`) and `Section.astro`. Folders register themselves. Use **named variants**
    (`z.enum([...])`) for real layout differences, never free-text style words, never a one-off copy of a component.
@@ -31,9 +36,12 @@ changing the theme and the shared components only. Every rule below protects pha
    `match(el)` and `convert(el, ctx)` (helpers in `migration/lib/html.mjs`). Content comes from the WordPress export
    (`migration/export/*.json`), never typed by hand. While building: `node migration/convert/pages.mjs / --partial
    --force`; the final run has no `--partial`.
-8. **Look the same as today.** Compare with the live site at 1440 px and 390 px. Scroll first so fade-ins finish,
-   and measure section edges. Keep the original spacing, sizes, hover and motion. Respect `prefers-reduced-motion`.
-9. **Accessible and light.** Real headings in order (one H1 per page), alt text kept, buttons are links or buttons,
+8. **Look the same as today.** `npm run qa -- <path>` compares with the live site at 1440 px and 390 px, with
+   fade-ins switched off, measuring section edges (more than 8 px is flagged). Keep the original spacing, sizes,
+   hover and motion. Respect `prefers-reduced-motion`.
+9. **Keep every address.** Same URL, same trailing slash, same redirects, same title, description, canonical,
+   robots, Open Graph and structured data. Noindex pages stay noindex and out of the sitemap.
+10. **Accessible and light.** Real headings in order (one H1 per page), alt text kept, buttons are links or buttons,
    keyboard works, small plain scripts only, `<details>` for accordions.
 
 ## Shared files
@@ -45,7 +53,8 @@ the smallest additive edit and list it in your handoff.
 ## Working with several builders
 
 - **Only the lead commits**, listing paths explicitly. Builders never run `git add`, `commit`, `reset` or `stash`.
-- **Only the lead starts or restarts the local server** (127.0.0.1:18237). A new section folder needs a restart:
+- **Only the lead starts or restarts the local server** (127.0.0.1:<dev-port>; the preview server is on
+  127.0.0.1:<preview-port>; both listen on 127.0.0.1 only). A new section folder needs a restart:
   ask the lead, and check your work with `npx astro build` meanwhile.
 - **Stale content errors** (a field that no longer exists): the lead stops the server, deletes
   `.astro/data-store.json` and `node_modules/.astro/data-store.json`, and starts it again.
@@ -57,7 +66,8 @@ the smallest additive edit and list it in your handoff.
 1. `npm run build` passes (it runs the checks).
 2. `grep -c data-ms- dist/index.html` (and the other built pages you touched) is 0.
 3. In the editor: change one field on the page, Save, `git diff` shows only that field, then undo it.
-4. Measured against the live page at 1440 and 390 px.
+4. `npm run qa -- <path>` passes: text, headings, links, pictures, SEO, header and footer, layout at 1440 and
+   390 px, accessibility, console, editor coverage. Then once more against the built site on the preview server.
 
 Every report says per claim: ran, or inferred. End with one line: "Cleaned: ..." (browsers closed, servers you
 started stopped by their own pid, scratch files and screenshots deleted).

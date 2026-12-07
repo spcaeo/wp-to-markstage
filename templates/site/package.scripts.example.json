@@ -1,13 +1,18 @@
 {
-  "//": "EXAMPLE scripts for the site's package.json. The checks run inside build, so a publish cannot skip them. Pin exact versions in dependencies (no ^ or ~).",
+  "//": "EXAMPLE scripts for the site's package.json. Replace <dev-port> and <preview-port> with the two ports from conversion/PROGRESS.md (picked by templates/tools/pick-port.mjs: odd, 5 digits, never a common port). Servers listen on 127.0.0.1 only. The checks run inside build, so a publish cannot skip them. Pin exact versions in dependencies (no ^ or ~).",
   "scripts": {
-    "dev": "node tools/stamp-release.mjs --peek >/dev/null; [ -f src/lib/release.generated.json ] || node tools/stamp-release.mjs; astro dev --port 18237 --host 127.0.0.1",
+    "dev": "node tools/stamp-release.mjs --peek >/dev/null; [ -f src/lib/release.generated.json ] || node tools/stamp-release.mjs; astro dev --port <dev-port> --host 127.0.0.1",
     "build": "node tools/check-components.mjs && node tools/stamp-release.mjs && astro build",
+    "preview": "astro preview --port <preview-port> --host 127.0.0.1",
     "check": "node tools/check-components.mjs",
-    "convert:pages": "node migration/convert/pages.mjs"
+    "qa": "node tools/qa/run.mjs",
+    "test:theme": "node tools/theme-swap-test.mjs",
+    "convert:pages": "node migration/convert/pages.mjs",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.mjs\""
   },
   "devDependencies": {
     "node-html-parser": "9.0.5",
+    "playwright": "1.64.1",
     "sharp": "0.35.6"
   }
 }

@@ -92,8 +92,9 @@ export function extractPage(o) {
         href: a.href,
         target: a.getAttribute('target') || '',
         rel: a.getAttribute('rel') || '',
+        toggle: (() => { try { return a.matches(o.toggleSelector || '[aria-controls],[aria-expanded],[role="button"],[data-toggle],[data-bs-toggle]'); } catch { return false; } })(),
       }))
-      .filter((l) => l.raw && !/^javascript:/i.test(l.raw));
+      .filter((l) => l.raw);
   }
   function imagesOf(root) {
     const res = [];

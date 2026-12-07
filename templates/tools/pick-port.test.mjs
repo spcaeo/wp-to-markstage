@@ -10,94 +10,111 @@ import path from 'node:path';
 
 const run = promisify(execFile);
 const SCRIPT = new URL('./pick-port.mjs', import.meta.url).pathname;
-const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-port-'));
+const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `pick-port-${name}-`));
+const empty = tmp('empty');
 const pick = (...a) => run(process.execPath, [SCRIPT, '--scan', empty, ...a]);
+const pkgFile = (scripts) => {
+  const file = path.join(tmp('pkg'), 'package.json');
+  fs.writeFileSync(file, JSON.stringify({ name: 'x', scripts }));
+  return file;
+};
+const holdPort = async (port) => {
+  const srv = net.createServer();
+  const ok = await new Promise((r) => { srv.once('error', () => r(false)); srv.listen({ port, host: '127.0.0.1' }, () => r(true)); });
+  return ok ? srv : null;
+};
 
-test('picks distinct odd 5-digit ports in range', async () => {
-  const { stdout } = await pick('--count', '3', '--json');
-  const { ports } = JSON.parse(stdout);
-  assert.equal(ports.length, 3);
-  assert.equal(new Set(ports).size, 3);
-  for (const p of ports) {
-    assert.equal(p % 2, 1);
-    assert.ok(p >= 10001 && p <= 59999);
-  }
+test('prints one odd 5-digit number N in range', async () => {
+  const { stdout } = await pick();
+  const n = Number(stdout.trim());
+  assert.equal(n % 2, 1);
+  assert.ok(n >= 10001 && n <= 59997);
 });
 
-test('skips a port that is in use and takes the next odd one', async () => {
-  // find an odd port we can hold, then ask for a range of exactly that port and the next odd one
-  let srv, held;
-  for (let p = 40001; p < 40201; p += 2) {
-    srv = net.createServer();
-    const ok = await new Promise((r) => { srv.once('error', () => r(false)); srv.listen({ port: p, host: '127.0.0.1' }, () => r(true)); });
-    if (ok) { held = p; break; }
-  }
-  assert.ok(held, 'could not hold a test port');
+test('--json gives dev N and preview N+2', async () => {
+  const { dev, preview } = JSON.parse((await pick('--json')).stdout);
+  assert.equal(preview, dev + 2);
+});
+
+test('N+2 must be free too: a held N+2 makes it take the next number', async () => {
+  const srv = await holdPort(40003);
+  assert.ok(srv, 'could not hold a test port');
   try {
-    const { stdout } = await pick('--min', String(held), '--max', String(held + 2), '--tries', '4');
-    assert.equal(Number(stdout.trim()), held + 2);
+    // range 40001..40007: 40001 needs 40003 (held); 40003 itself is held; 40005 needs 40007: free
+    const { stdout } = await pick('--min', '40001', '--max', '40007', '--tries', '8');
+    assert.equal(Number(stdout.trim()), 40005);
   } finally { srv.close(); }
 });
 
 test('avoids ports named in another project config', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-port-proj-'));
+  const dir = tmp('proj');
   fs.mkdirSync(path.join(dir, 'other'));
   fs.writeFileSync(path.join(dir, 'other', 'package.json'), JSON.stringify({ scripts: { dev: 'astro dev --port 45001' } }));
-  const { stdout } = await run(process.execPath, [SCRIPT, '--scan', dir, '--min', '45001', '--max', '45003', '--tries', '4']);
-  assert.equal(Number(stdout.trim()), 45003);
+  const { stdout } = await run(process.execPath, [SCRIPT, '--scan', dir, '--min', '45001', '--max', '45007', '--tries', '6']);
+  assert.equal(Number(stdout.trim()), 45003); // 45001 reserved; 45003 and 45005 are free
 });
 
-test('exits 1 when nothing is free', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-port-full-'));
+test('exits 1 when no free pair exists', async () => {
+  const dir = tmp('full');
   fs.writeFileSync(path.join(dir, '.env'), 'PORT=45101\n');
-  await assert.rejects(run(process.execPath, [SCRIPT, '--scan', dir, '--min', '45101', '--max', '45101', '--tries', '3']), (e) => e.code === 1);
+  await assert.rejects(run(process.execPath, [SCRIPT, '--scan', dir, '--min', '45101', '--max', '45103', '--tries', '3']), (e) => e.code === 1);
 });
 
-test('--write puts dev N and preview N+2 into package.json and keeps other scripts', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-port-write-'));
+test('--count 2 gives two distinct odd ports', async () => {
+  const [a, b] = (await pick('--count', '2')).stdout.trim().split(' ').map(Number);
+  assert.notEqual(a, b);
+  assert.ok(a % 2 === 1 && b % 2 === 1);
+});
+
+test('--port N --write: N is kept when N and N+2 are free; scripts get the flags, other parts stay', async () => {
+  const file = pkgFile({ dev: 'node tools/stamp-release.mjs; astro dev --port 18237 --host localhost', preview: 'astro preview --port <preview-port>', build: 'astro build' });
+  const { stdout, stderr } = await pick('--port', '34417', '--write', file);
+  assert.equal(stdout.trim(), '34417');
+  assert.equal(stderr, '');
+  const { scripts } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(scripts.dev, 'node tools/stamp-release.mjs; astro dev --port 34417 --host 127.0.0.1');
+  assert.equal(scripts.preview, 'astro preview --port 34419 --host 127.0.0.1');
+  assert.equal(scripts.build, 'astro build');
+});
+
+test('--write fills in missing scripts and a script that does not run astro', async () => {
+  const file = pkgFile({ dev: 'node server.js' });
+  const { stdout } = await pick('--port', '34421', '--write', file);
+  assert.equal(stdout.trim(), '34421');
+  const { scripts } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(scripts.dev, 'astro dev --port 34421 --host 127.0.0.1');
+  assert.equal(scripts.preview, 'astro preview --port 34423 --host 127.0.0.1');
+});
+
+test('--port N --write: a taken N picks a new pair, says so, and writes the new numbers', async () => {
+  const srv = await holdPort(34431);
+  assert.ok(srv, 'could not hold a test port');
+  try {
+    const file = pkgFile({});
+    const { stdout, stderr } = await pick('--port', '34431', '--write', file);
+    const n = Number(stdout.trim());
+    assert.notEqual(n, 34431);
+    assert.match(stderr, /not free.*progress file/);
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).scripts.preview, `astro preview --port ${n + 2} --host 127.0.0.1`);
+  } finally { srv.close(); }
+});
+
+test('the package.json being written does not reserve its own port', async () => {
+  const dir = tmp('self');
   const file = path.join(dir, 'package.json');
-  fs.writeFileSync(file, JSON.stringify({ name: 'x', scripts: { dev: 'astro dev', build: 'astro build' } }));
-  const { stdout } = await pick('--write', file);
-  const [dev, preview] = stdout.trim().split(' ').map(Number);
-  assert.equal(dev % 2, 1);
-  assert.equal(preview, dev + 2);
-  const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.equal(pkg.scripts.dev, `astro dev --port ${dev} --host 127.0.0.1`);
-  assert.equal(pkg.scripts.preview, `astro preview --port ${preview} --host 127.0.0.1`);
-  assert.equal(pkg.scripts.build, 'astro build');
+  fs.writeFileSync(file, JSON.stringify({ scripts: { dev: 'astro dev --port 34441 --host 127.0.0.1', preview: 'astro preview --port 34443 --host 127.0.0.1' } }));
+  const { stdout } = await run(process.execPath, [SCRIPT, '--scan', dir, '--port', '34441', '--write', file]);
+  assert.equal(stdout.trim(), '34441');
 });
 
-test('--write keeps the ports of an earlier run, --force picks new ones', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-port-keep-'));
-  const file = path.join(dir, 'package.json');
-  fs.writeFileSync(file, JSON.stringify({ scripts: { dev: 'astro dev --port 33333 --host 127.0.0.1', preview: 'astro preview --port 33335 --host 127.0.0.1' } }));
-  const { stdout } = await pick('--write', file);
-  assert.equal(stdout.trim(), '33333 33335');
-  const forced = await pick('--write', file, '--force', '--min', '44001', '--max', '44999');
-  const [dev] = forced.stdout.trim().split(' ').map(Number);
-  assert.ok(dev >= 44001 && dev <= 44997);
+test('--write without --port picks a pair itself', async () => {
+  const file = pkgFile({});
+  const n = Number((await pick('--write', file)).stdout.trim());
+  const { scripts } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(scripts.dev, `astro dev --port ${n} --host 127.0.0.1`);
+  assert.equal(scripts.preview, `astro preview --port ${n + 2} --host 127.0.0.1`);
 });
 
-test('--write needs both dev and preview free', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-port-pair-'));
-  const file = path.join(dir, 'package.json');
-  fs.writeFileSync(file, '{}');
-  fs.writeFileSync(path.join(dir, '.env'), 'PORT=46003\n');
-  // range 46001..46005: 46001 needs 46003 (reserved) for its preview; 46003 is reserved; 46005 has no room for +2
-  await assert.rejects(run(process.execPath, [SCRIPT, '--scan', dir, '--write', file, '--min', '46001', '--max', '46005', '--tries', '6']), (e) => e.code === 1);
-});
-
-test('fails with a clear message when package.json is missing', async () => {
+test('a missing package.json fails with a clear message', async () => {
   await assert.rejects(pick('--write', path.join(empty, 'nope.json')), (e) => e.code === 2 && /cannot read/.test(e.stderr));
-});
-
-test('--write keeps the rest of an existing script and replaces a placeholder port', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-port-keepscript-'));
-  const file = path.join(dir, 'package.json');
-  fs.writeFileSync(file, JSON.stringify({ scripts: { dev: 'node tools/stamp-release.mjs; astro dev --port <dev-port> --host 127.0.0.1', preview: 'astro preview' } }));
-  const { stdout } = await pick('--write', file);
-  const [dev, preview] = stdout.trim().split(' ').map(Number);
-  const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.equal(pkg.scripts.dev, `node tools/stamp-release.mjs; astro dev --port ${dev} --host 127.0.0.1`);
-  assert.equal(pkg.scripts.preview, `astro preview --port ${preview} --host 127.0.0.1`);
 });

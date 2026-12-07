@@ -1,0 +1,8 @@
+<div class="card" style="--i: 2">x</div>
+<style>
+  .card { font: inherit; font-size: var(--fs-body); line-height: 1; font-weight: var(--fw-bold); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+    transition: transform var(--dur) var(--ease); padding: calc(var(--i) * var(--space-8)); margin: 0 auto; gap: var(--space-8); }
+  .card::after { padding: 0 0.06em; margin: 0 calc(var(--space-8) * -1); }
+  .card:hover { box-shadow: none; border-radius: 0; }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>

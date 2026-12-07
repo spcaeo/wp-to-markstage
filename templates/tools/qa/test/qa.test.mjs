@@ -85,3 +85,30 @@ test('a11y: only new serious problems fail', () => {
   const minor = checkA11y({ 1440: [] }, { 1440: [v('b', 'minor', 1)] }, cfg);
   assert.equal(minor.status, 'warn');
 });
+
+test('menu toggles are not links', () => {
+  const page = { url: 'https://www.example.com/' };
+  const l = (raw, toggle = false) => ({ text: 'x', raw, target: '', rel: '', toggle });
+  const out = prepLinks(page, [l('#'), l('javascript:void(0)'), l('#menu', true), l('#projects'), l('/a')], defaults, hosts);
+  assert.deepEqual(out.map((x) => x.href), ['/#projects', '/a']);
+});
+
+test('same page with and without a trailing slash is a URL difference (rule keep) or a note (rule ignore), never missing', () => {
+  const page = { url: 'https://www.example.com/' };
+  const mk = (arr) => prepLinks(page, arr.map(([text, raw]) => ({ text, raw, target: '', rel: '' })), defaults, hosts);
+  const live = mk([['About', '/about/'], ['Home', '/']]);
+  const local = mk([['About', '/about'], ['Home', '/']]);
+  const keep = compareLinks(live, local, { trailingSlash: 'keep' });
+  assert.equal(keep.missing.length, 0);
+  assert.deepEqual(keep.changed.map((c) => [c.kind, c.live, c.local]), [['slash', '/about/', '/about']]);
+  const ignore = compareLinks(live, local, { trailingSlash: 'ignore' });
+  assert.equal(ignore.changed.length, 0);
+  assert.equal(ignore.slashNotes.length, 1);
+  assert.equal(compareLinks(live, live).changed.length, 0);
+});
+
+test('href="#" and javascript: links are menu toggles, not links', () => {
+  const page = { url: 'https://www.example.com/' };
+  const links = prepLinks(page, [{ text: 'Menu', raw: '#', target: '', rel: '' }, { text: 'x', raw: 'javascript:void(0)', target: '', rel: '' }, { text: 'About', raw: '/about/', target: '', rel: '' }], defaults, hosts);
+  assert.deepEqual(links.map((l) => l.text), ['About']);
+});

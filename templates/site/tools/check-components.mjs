@@ -1,42 +1,204 @@
-// Fails when a component, layout or page writes its own colour instead of reading a token from the theme file
-// (src/styles/theme/*.css). A new look (phase B) depends on this: every colour must live in the theme.
-// Runs inside `npm run build`, so it cannot be skipped. Run alone: node tools/check-components.mjs
-// ADAPT: DIRS if your components live elsewhere. Add more patterns (fixed radius, shadow) if you want them caught too.
+// TEMPLATE. ADAPT: only the SETTINGS block below (folders, theme folder, the allow-list). Everything under it is generic.
+// Guards the theme contract: a restyle (phase B) swaps ONE theme file, so components must not carry design values.
+// Run: node tools/check-components.mjs   (also run by `npm run check` and `npm run build`)
+//
+// Rule 1  colours: no hex, rgb(), hsl() in component, layout or page styles.
+// Rule 2  design values: no literal font-size, line-height, font-family, font-weight, letter-spacing, border-radius,
+//         box-shadow, transition/animation time or easing. They must be var(--token). See ALLOW for the few structural cases.
+// Rule 3  every var(--name) used in components, layouts, pages and base.css must exist (in the theme, or be set by the
+//         component itself), so a typo or a forgotten token cannot slip through.
+// Rule 4  every theme file under src/styles/theme/ sets every token the components use.
+//
+// Rule 5  spacing: no literal px/rem in padding, margin or gap (use a --space-* step or a component token). 0, auto, %, em
+//         and env() are structure.
+//
+// Not checked on purpose: widths, heights, positions and breakpoints (layout structure).
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
-const DIRS = ['src/components', 'src/layouts', 'src/pages'];
-const BAD = [
+// ====================================================================================================================
+// SETTINGS: the only part to edit when you copy this tool into another project. Everything below the next line is generic.
+// ====================================================================================================================
+const SETTINGS = {
+  // project root: CHECK_ROOT lets a test (test/check-components.test.mjs) point the check at a small fixture site
+  root: process.env.CHECK_ROOT ? path.resolve(process.env.CHECK_ROOT) : path.resolve(new URL('..', import.meta.url).pathname),
+  // folders whose styles must read tokens only (every .astro / .css file inside, <style> blocks and style="" attributes)
+  componentDirs: ['src/components', 'src/layouts', 'src/pages'],
+  // single files held to the same rules (the global layer)
+  extraFiles: ['src/styles/base.css'],
+  // folder of the theme files: the only place literals are allowed; every file in it must set every token in use
+  themeDir: 'src/styles/theme',
+  // file types that carry styles: 'astro' (style blocks) and 'css' (whole file). Add 'vue', 'svelte' etc. if you use them.
+  fileTypes: ['astro', 'css'],
+  /*
+   * Allow-list for structural values that are not design. Each entry: file (substring of the path, '*' = any file),
+   * prop, value (RegExp tested on the declaration value with var(...) removed), and the reason. Keep it short.
+   */
+  allow: [
+    { file: '*', prop: 'line-height', value: /^(1|1em|0|normal|inherit)$/, reason: 'line-height 1 / 1em / normal / inherit is structure (icons, buttons, digit reels, resets), not a type scale step' },
+    { file: '*', prop: 'font', value: /^inherit$/, reason: 'font: inherit resets a button or input to the surrounding text' },
+    { file: '*', prop: 'font-family', value: /^(inherit)$/, reason: 'inherit passes the theme font down' },
+    { file: '*', prop: 'font-weight', value: /^(inherit|normal)$/, reason: 'inherit / normal is a reset' },
+    { file: '*', prop: 'letter-spacing', value: /^(0|normal|inherit)$/, reason: 'a reset' },
+    { file: '*', prop: 'border-radius', value: /^(0|0 0|0 0 0 0|inherit)$/, reason: 'square corners (0) are a reset; any real radius must be a token' },
+    { file: '*', prop: 'box-shadow', value: /^(none|inherit)$/, reason: 'removing a shadow' },
+    { file: '*', prop: 'font-size', value: /^(0|inherit|100%)$/, reason: 'a reset' },
+    { file: '*', prop: 'transition', value: /^none$/, reason: 'no transition' },
+    { file: '*', prop: 'animation', value: /^none$/, reason: 'no animation' },
+    { file: 'src/styles/base.css', prop: 'margin', value: /^-1px$/, reason: '.sr-only: the visually-hidden pattern (1px box pulled back by 1px), not a design spacing' },
+    { file: 'src/styles/base.css', prop: 'animation-duration', value: /^0\.01ms$/, reason: 'prefers-reduced-motion: switches motion off for every element' },
+    { file: 'src/styles/base.css', prop: 'transition-duration', value: /^0\.01ms$/, reason: 'prefers-reduced-motion: switches motion off for every element' },
+  ],
+};
+// ====================================================================================================================
+
+const ROOT = SETTINGS.root;
+const DIRS = SETTINGS.componentDirs;
+const EXTRA_FILES = SETTINGS.extraFiles;
+const THEME_DIR = SETTINGS.themeDir;
+const ALLOW = SETTINGS.allow;
+const FILE_RE = new RegExp(`\\.(${SETTINGS.fileTypes.join('|')})$`);
+
+const COLOURS = [
   { re: /#[0-9a-fA-F]{3,8}\b(?![-\w])/g, what: 'hex colour' },
   { re: /\brgba?\(\s*\d/g, what: 'rgb() colour' },
   { re: /\bhsla?\(\s*\d/g, what: 'hsl() colour' },
 ];
 
+const TIME = /(?<![\w.-])(?!0m?s\b)\d*\.?\d+m?s\b/; // zero times (0s) are structure
+// spacing: padding, margin, gap (and their sides) must use a spacing token; 0, auto, %, em, env() are structure
+const SPACING_PROP = /^((padding|margin)(-(top|right|bottom|left|block|inline)(-(start|end))?)?|gap|row-gap|column-gap)$/;
+const NONZERO_LENGTH = /(?<![\w.])-?(\d*\.?\d+)(px|rem|pt)\b/g;
+const DESIGN_PROPS = new Set([
+  'font-size', 'line-height', 'font-family', 'font-weight', 'letter-spacing',
+  'border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius',
+  'box-shadow', 'transition', 'transition-duration', 'transition-delay', 'transition-timing-function',
+  'animation', 'animation-duration', 'animation-delay', 'animation-timing-function', 'font',
+]);
+
+/** remove var(...) calls (balanced, fallbacks included) so only literals are left */
+function stripVars(v) {
+  let out = '';
+  for (let i = 0; i < v.length; ) {
+    if (v.startsWith('var(', i)) {
+      let depth = 0, j = i + 3;
+      for (; j < v.length; j++) {
+        if (v[j] === '(') depth++;
+        else if (v[j] === ')' && --depth === 0) break;
+      }
+      out += ' ';
+      i = j + 1;
+    } else out += v[i++];
+  }
+  return out.replace(/\s*!important\s*$/, '').replace(/\s+/g, ' ').trim();
+}
+
+/** is this declaration a literal design value? returns a reason string or '' */
+function literalProblem(prop, rawValue) {
+  const v = stripVars(rawValue);
+  if (v === '' || /^[\s,/*+-]*$/.test(v)) return ''; // all var(): fine
+  if (/^(initial|unset|revert)$/i.test(v)) return '';
+  let bad = '';
+  switch (prop) {
+    case 'font-size': bad = /\d|\b(small|medium|large|x-large|xx-large|smaller|larger)\b/.test(v) ? v : ''; break;
+    case 'line-height': bad = /\d/.test(v) ? v : ''; break;
+    case 'font-family': bad = v; break;
+    case 'font-weight': bad = /\d|bold|lighter|bolder/.test(v) ? v : ''; break;
+    case 'letter-spacing': bad = /\d/.test(v) ? v : ''; break;
+    case 'font': bad = v; break;
+    case 'box-shadow': bad = /\d/.test(v) ? v : ''; break;
+    case 'transition': case 'animation':
+      bad = TIME.test(v) || /cubic-bezier|steps\(|\bease(-in|-out|-in-out)?\b/.test(v) ? v : ''; break;
+    case 'transition-duration': case 'transition-delay': case 'animation-duration': case 'animation-delay':
+      bad = TIME.test(v) ? v : ''; break;
+    case 'transition-timing-function': case 'animation-timing-function':
+      bad = /cubic-bezier|steps\(|\bease(-in|-out|-in-out)?\b/.test(v) ? v : ''; break;
+    case 'spacing': bad = [...v.matchAll(NONZERO_LENGTH)].some((m) => parseFloat(m[1]) !== 0) ? v : ''; break;
+    default: // border-*-radius family
+      bad = /\d/.test(v) ? v : '';
+  }
+  return bad;
+}
+
+function allowed(file, prop, value) {
+  const v = stripVars(value);
+  return ALLOW.some((a) => (a.file === '*' || file.includes(a.file)) && a.prop === prop && a.value.test(v));
+}
+
 async function* files(dir) {
-  let entries = [];
-  try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch { return; }
+  // a folder that isn't there (git keeps no empty folders) has nothing to check
+  let entries;
+  try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch (e) { if (e.code === 'ENOENT') return; throw e; }
   for (const e of entries) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) yield* files(p);
-    else if (/\.(astro|css)$/.test(e.name)) yield p;
+    else if (FILE_RE.test(e.name)) yield p;
   }
 }
 
+/** the CSS text of a file: style blocks and style="" attributes of an .astro file, the whole of a .css file */
+function cssOf(file, src) {
+  if (file.endsWith('.css')) return src;
+  return [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>|style="([^"]*)"/g)].map((m) => m[1] ?? m[2]).join('\n');
+}
+
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+/** @font-face blocks hold file descriptors (weight, style), not design */
+const stripFontFace = (css) => css.replace(/@font-face\s*\{[^}]*\}/g, '');
+
 const problems = [];
+const sources = []; // [relative path, source text]
+
 for (const d of DIRS) {
-  for await (const f of files(path.join(ROOT, d))) {
-    const src = await fs.readFile(f, 'utf8');
-    // only style blocks and style attributes are checked; SVG paths and ids in markup are fine
-    const styles = [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>|style="([^"]*)"/g)].map((m) => m[1] ?? m[2]);
-    const css = f.endsWith('.css') ? src : styles.join('\n');
-    for (const { re, what } of BAD) {
-      for (const m of css.matchAll(re)) problems.push(`${path.relative(ROOT, f)}: ${what} "${m[0]}"`);
-    }
+  for await (const f of files(path.join(ROOT, d))) sources.push([path.relative(ROOT, f), await fs.readFile(f, 'utf8')]);
+}
+for (const f of EXTRA_FILES) sources.push([f, await fs.readFile(path.join(ROOT, f), 'utf8')]);
+
+// ---- rules 1 and 2: colours and literal design values
+for (const [rel, src] of sources) {
+  const css = stripFontFace(stripComments(cssOf(rel, src)));
+  for (const { re, what } of COLOURS) {
+    for (const m of css.matchAll(re)) problems.push(`${rel}: ${what} "${m[0]}" (use a colour token)`);
+  }
+  for (const m of css.matchAll(/(?:^|[;{}\s])([a-z-]+)\s*:\s*([^;{}]+)/g)) {
+    const prop = m[1];
+    const isSpacing = SPACING_PROP.test(prop);
+    if (!DESIGN_PROPS.has(prop) && !isSpacing) continue;
+    const value = m[2].trim();
+    const bad = literalProblem(isSpacing ? 'spacing' : prop, value);
+    if (bad && !allowed(rel, prop, value)) problems.push(`${rel}: ${prop}: ${value} (literal design value; move it to a token)`);
   }
 }
+
+// ---- rule 3: every var(--x) must exist
+const themeFiles = [];
+for await (const f of files(path.join(ROOT, THEME_DIR))) themeFiles.push([path.relative(ROOT, f), await fs.readFile(f, 'utf8')]);
+const defined = (text) => new Set([...stripComments(text).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+const themeDefs = themeFiles.map(([rel, text]) => [rel, defined(text)]);
+const knownEverywhere = new Set(themeDefs.flatMap(([, s]) => [...s]));
+// custom properties a component sets itself (style="--i: 3", style={`--x:${y}`}, '--x' in a script, a rule in a style block)
+const localDefs = new Set();
+for (const [, src] of sources) {
+  for (const m of src.matchAll(/(--[a-z][\w-]*)\s*:/g)) localDefs.add(m[1]);
+  for (const m of src.matchAll(/setProperty\(\s*['"`](--[\w-]+)/g)) localDefs.add(m[1]);
+}
+const used = new Map(); // token -> first file
+for (const [rel, src] of sources) {
+  const text = rel.endsWith('.css') ? stripComments(src) : src;
+  for (const m of text.matchAll(/var\(\s*(--[\w-]+)/g)) if (!used.has(m[1])) used.set(m[1], rel);
+}
+for (const [name, rel] of used) {
+  if (!knownEverywhere.has(name) && !localDefs.has(name)) problems.push(`${rel}: var(${name}) is not defined in the theme (typo or missing token)`);
+}
+
+// ---- rule 4: every theme file sets every token the components use (a theme is a complete set of names)
+for (const [rel, set] of themeDefs) {
+  const missing = [...used.keys()].filter((n) => !set.has(n) && !localDefs.has(n));
+  if (missing.length) problems.push(`${rel}: theme does not set ${missing.length} token(s) the components use: ${missing.join(', ')}`);
+}
+
 if (problems.length) {
-  console.error(`Components must use theme tokens (src/styles/theme/). ${problems.length} problem(s):\n  ` + problems.join('\n  '));
+  console.error(`Components must use theme tokens (${THEME_DIR}/*.css). ${problems.length} problem(s):\n  ` + problems.join('\n  '));
   process.exit(1);
 }
-console.log('check-components: every colour comes from the theme');
+console.log(`check-components: no literal colours or design values; all ${used.size} tokens in use exist in the theme`);

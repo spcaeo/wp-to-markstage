@@ -5,7 +5,7 @@ headless browser, compares them, and writes a report you can read. A page is **d
 
 **ADAPT:** `config.mjs` (the live address, the selectors of your main content, the fade-in classes, the markets).
 Nothing in the code is specific to one site. The dev and preview ports are read from `package.json`
-(`node tools/pick-port.mjs --write` puts them there).
+(`node tools/pick-port.mjs --port <N> --write package.json` puts them there).
 
 ## Set up once
 
@@ -42,9 +42,9 @@ and pauses between loads. Do not run it in parallel.
 |---|---|---|
 | Content | Every text block in the main content, also inside closed accordions, tabs and sliders; spaces, quotes and dashes cleaned first | No words missing or changed |
 | Headings | The heading outline, and exactly one H1 | Same outline |
-| Links | Where each link goes (own-site links as paths, trailing slash ignored), new-tab and nofollow on outside links | Same links |
+| Links | Where each link goes (own-site links as paths), new-tab and nofollow on outside links. `href="#"` and `javascript:` links, and `#` links that open or close something (`toggleSelector`), are menu toggles and are skipped. The same page with and without a trailing slash is reported as a URL difference (`trailingSlash: 'keep'`, the default), never as a missing link; set `'ignore'` to accept it | Same links, same slashes |
 | Broken links | Every own-site link and image on the new page is requested once | None broken. A link to a page you have not converted yet (live answers 200) is only a warning |
-| Images | Each picture by file name, plus its alt text; broken pictures | Same pictures and alt |
+| Images | Each picture by file name, plus its alt text; broken pictures. Icons drawn with CSS (mask or background) count as pictures; list other icon elements in `iconSelectors` | Same pictures and alt |
 | SEO and head | Title, description, canonical, robots, Open Graph and Twitter tags, html lang, JSON-LD types, FAQ count | Same as live |
 | Header, footer, menus | Compared once per run, details in `_chrome.md` | Same |
 | Layout | The page's bands (sections) at 1440 and 390 px wide, with fade-ins switched off | Same heights within 8 px |

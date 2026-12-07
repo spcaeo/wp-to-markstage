@@ -14,8 +14,8 @@
 
 | What | Value |
 |---|---|
-| Dev server port | <dev-port> (odd, picked once by `tools/pick-port.mjs --write`; it also wrote it into `package.json`) |
-| Preview server port | <preview-port> (dev port + 2) |
+| Dev server port | <N> (odd, picked once at step 00 by `templates/tools/pick-port.mjs`; step 04 writes it into `package.json` with `--port <N> --write package.json`) |
+| Preview server port | <N+2> (always the dev port + 2) |
 | Servers listen on | 127.0.0.1 only |
 | Live site address | https://www.<your-domain> |
 | Primary market | <for example en-US, at the root: `/`> |

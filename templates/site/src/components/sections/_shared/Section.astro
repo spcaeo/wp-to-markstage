@@ -33,9 +33,9 @@ const hasHead = Boolean(value.eyebrow || value.heading || value.lead);
   .is-center .sec-head { text-align: center; }
   .is-center .sec-head__title, .is-center .sec-head__lead { margin-inline: auto; max-width: var(--head-max); }
   .sec-head__eyebrow {
-    font-size: var(--fs-eyebrow); font-weight: var(--fw-semibold); letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--color-muted); margin: 0 0 8px;
+    font-size: var(--fs-eyebrow); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
+    color: var(--color-muted); margin: 0 0 var(--space-8);
   }
-  .sec-head__title { font-family: var(--font-heading); font-size: var(--fs-section); line-height: var(--lh-heading); color: var(--color-heading); margin: 0 0 14px; }
+  .sec-head__title { font-family: var(--font-heading); font-size: var(--fs-section); line-height: var(--lh-heading); color: var(--color-heading); margin: 0 0 var(--space-16); }
   .sec-head__lead { font-size: var(--fs-lead); line-height: var(--lh-body); color: var(--color-muted); }
 </style>

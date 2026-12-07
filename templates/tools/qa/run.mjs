@@ -80,7 +80,7 @@ function parseArgs(argv) {
     else paths.push(a.startsWith('/') ? a : `/${a}`);
   }
   if (flags.built) cfg.localOrigin = cfg.builtOrigin;
-  if (!cfg.localOrigin) throw new Error('No local address. Put the dev port in package.json (node tools/pick-port.mjs --write) or pass --local <address>.');
+  if (!cfg.localOrigin) throw new Error('No local address. Put the dev port in package.json (node tools/pick-port.mjs --port <N> --write package.json) or pass --local <address>.');
   cfg.liveOrigin = cfg.liveOrigin.replace(/\/+$/, '');
   cfg.localOrigin = cfg.localOrigin.replace(/\/+$/, '');
   return { cfg, paths: paths.length ? paths : ['/'], flags };
@@ -99,7 +99,7 @@ async function collect(browser, origin, path, cfg, log, { extract, polite, layou
       if (isFirst && extract) {
         out.facts = await page.evaluate(extractPage, {
           mainSelectors: cfg.mainSelectors, headerSelector: cfg.headerSelector, footerSelector: cfg.footerSelector,
-          faqSelector: cfg.faqSelector, excludeSelector: cfg.excludeSelector, editorFieldAttr: cfg.editorFieldAttr, iconSelectors: cfg.iconSelectors, iconSrcAttrs: cfg.iconSrcAttrs,
+          faqSelector: cfg.faqSelector, excludeSelector: cfg.excludeSelector, editorFieldAttr: cfg.editorFieldAttr, iconSelectors: cfg.iconSelectors, toggleSelector: cfg.toggleSelector, iconSrcAttrs: cfg.iconSrcAttrs,
         });
       }
       if (layout) out.layout[vp.name] = await page.evaluate(measureBands, selOpts);
