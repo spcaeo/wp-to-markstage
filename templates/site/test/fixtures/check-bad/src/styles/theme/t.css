@@ -1,9 +1,21 @@
 :root {
   --fs-body: 16px;
+  --space-8: 8px;
   --color-ink: #111;
   --card-border: #e5e7eb;
   --btn-edge: rgb(0 0 0 / 0.5);
   --panel-line: hsl(210 20% 90%);
   --chip-wash: color-mix(in srgb, #fff 20%, transparent);
   --ok-literal: var(--color-ink);
+  --space-24: 24px;
+  /* rule 7: a later token that reuses an old name silently wins */
+  --space-24: 40px;
+}
+@media (min-width: 900px) {
+  :root { --space-24: 32px; }
+}
+
+/* a second block with the same selector is the same block: the later token wins here too */
+:root {
+  --space-8: 10px;
 }

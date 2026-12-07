@@ -19,3 +19,10 @@
   --card-wash: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --card-bullet: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='#fff'/>");
 }
+/* rule 7: the same name in a different block (a media query, a theme switch) is an override on purpose, and passes */
+@media (min-width: 900px) {
+  :root { --space-8: 12px; }
+}
+[data-theme='dark'] {
+  --color-ink: #eee;
+}

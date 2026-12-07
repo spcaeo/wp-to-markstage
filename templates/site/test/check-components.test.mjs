@@ -63,3 +63,37 @@ test('rule 6: the exemption list (empty by default) can name a token, and each o
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('rule 7: the same custom property set twice in one block of a theme file is reported, with both lines', () => {
+  const r = run('check-bad');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /t\.css:\d+: --space-24 is set twice in :root \(first on line \d+\); the later value silently wins/);
+  const lines = r.stderr.match(/t\.css:(\d+): --space-24 is set twice .*first on line (\d+)/);
+  const css = fs.readFileSync(path.join(FIX, 'check-bad/src/styles/theme/t.css'), 'utf8').split('\n');
+  assert.match(css[lines[1] - 1], /--space-24: 40px/, 'the report names the line of the second definition');
+  assert.match(css[lines[2] - 1], /--space-24: 24px/, 'and the line of the first');
+});
+
+test('rule 7: a token set again in a second block with the same selector is reported too', () => {
+  const r = run('check-bad');
+  assert.match(r.stderr, /t\.css:\d+: --space-8 is set twice in :root \(first on line \d+\)/);
+});
+
+test('rule 7: the same name in another block (media query, theme switch) is an override and passes', () => {
+  const r = run('check-good');
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!/set twice/.test(r.stderr));
+});
+
+test('rule 7: a comment or a url() holding a token name is not a second definition', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-rule7-'));
+  try {
+    fs.cpSync(path.join(FIX, 'check-good'), dir, { recursive: true });
+    const theme = path.join(dir, 'src/styles/theme/t.css');
+    fs.appendFileSync(theme, ":root { --card-gap: 8px; /* --card-gap: 9px; */ --card-icon: url('x.svg?--card-gap:1'); }\n");
+    const r = spawnSync(process.execPath, [TOOL], { env: { ...process.env, CHECK_ROOT: dir }, encoding: 'utf8' });
+    assert.ok(!/set twice/.test(r.stderr), r.stderr);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

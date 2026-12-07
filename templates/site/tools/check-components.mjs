@@ -18,6 +18,16 @@
 //         var(--color-...) or color-mix() of those. So changing "border grey" once in the theme changes every border.
 //         url(...) is ignored (a picture is not a colour). Rare exceptions: SETTINGS.allowThemeColours (empty).
 //
+// Rule 7  duplicate tokens: the same custom property set twice in ONE block of a theme file (for example --space-24 twice
+//         in :root, or once in each of two :root blocks) is an error. CSS lets the later one win without a word, so a new token that reuses an old name
+//         silently moves every section that read the old one. The same name in different blocks (a media query, a
+//         [data-theme] block) is fine: that is how a theme overrides itself on purpose.
+//
+// Markstage 0.6.0 ships `markstage check tokens` (docs/DESIGN-TOKENS.md): raw colours and sizes in components, unknown
+// var(), colours in component tokens. Run it too (`npm run check:tokens`). This file stays for what it does not cover:
+// font family, weight, line height, letter spacing, radius, shadow and motion literals (rule 2), every theme file
+// setting every token in use (rule 4), the --space-* scale (rule 5) and duplicate tokens (rule 7).
+//
 // Not checked on purpose: widths, heights, positions and breakpoints (layout structure).
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -235,8 +245,40 @@ for (const [rel, text] of themeFiles) {
   }
 }
 
+// ---- rule 7: a custom property is set once per block of a theme file
+/** blank out matches but keep every newline, so a position still gives the right line number */
+const blank = (text, re) => text.replace(re, (m) => m.replace(/[^\n]/g, ' '));
+for (const [rel, text] of themeFiles) {
+  const css = blank(blank(text, /\/\*[\s\S]*?\*\//g), /url\(\s*(?:'[^']*'|"[^"]*"|[^)]*)\s*\)/gi);
+  const stack = []; // one entry per open block: its selector text
+  const seen = new Map(); // "outer > inner" selector path -> (custom property -> line): two blocks with one selector are one block
+  let buf = '', parens = 0, line = 1;
+  const declaration = () => {
+    const m = buf.match(/^\s*(--[\w-]+)\s*:/);
+    if (m && stack.length) {
+      const where = stack.join(' > ');
+      if (!seen.has(where)) seen.set(where, new Map());
+      const props = seen.get(where);
+      const at = line - (buf.slice(m[0].length).match(/\n/g)?.length ?? 0);
+      if (props.has(m[1])) {
+        problems.push(`${rel}:${at}: ${m[1]} is set twice in ${where} (first on line ${props.get(m[1])}); the later value silently wins. Use a new name for the new token`);
+      } else props.set(m[1], at);
+    }
+    buf = '';
+  };
+  for (const ch of css) {
+    if (ch === '(') parens++;
+    else if (ch === ')') parens = Math.max(0, parens - 1);
+    if (ch === '{' && !parens) { stack.push(buf.replace(/\s+/g, ' ').trim() || '(block)'); buf = ''; }
+    else if (ch === '}' && !parens) { declaration(); stack.pop(); }
+    else if (ch === ';' && !parens) declaration();
+    else buf += ch;
+    if (ch === '\n') line++;
+  }
+}
+
 if (problems.length) {
   console.error(`Components must use theme tokens (${THEME_DIR}/*.css). ${problems.length} problem(s):\n  ` + problems.join('\n  '));
   process.exit(1);
 }
-console.log(`check-components: no literal colours (in components or component tokens) or design values; all ${used.size} tokens in use exist in the theme`);
+console.log(`check-components: no literal colours (in components or component tokens) or design values; no token set twice in one block; all ${used.size} tokens in use exist in the theme`);
