@@ -1,0 +1,10 @@
+# tool folders (a session log or a login must never be committed)
+.claude/
+.playwright-mcp/
+test-results/
+playwright-report/
+node_modules/
+__pycache__/
+.DS_Store
+# anything a reader runs the inventory into
+inventory-output/
