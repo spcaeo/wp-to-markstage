@@ -133,7 +133,7 @@ Check Markstage's docs and issues first: a gap listed here may have been built s
 ### When a feature is missing
 
 Do not build it only for this site. Write the **generic proposal** first, in a short note that Markstage's
-maintainers can act on, and open an issue with it on
+maintainers can act on, and, with the owner's yes (an issue is public), open an issue with it on
 [Markstage's GitHub](https://github.com/spcaeo/markstage/issues). It answers four things:
 
 1. **What it does**, in two lines, for any site (not "our footer form").

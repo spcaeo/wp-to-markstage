@@ -48,19 +48,22 @@ Markstage is in an early (0.x, pre-release) stage and is still changing.
   and a phone, accessibility, and "can I edit this in Markstage?".
 - **One theme file** that holds every colour, font and size, so a future redesign is a change to one file.
 
-## The big idea, in seven lines
+## The big idea, in eight lines
 
 1. **Everything goes through Markstage.** Every word, picture and link must be editable there. No shortcuts.
-2. **Two phases.** First rebuild the site so it looks exactly as it does today (phase A). Only then change the
+2. **Markstage's features first.** A WordPress site uses WordPress's features, not raw PHP; a Markstage site uses
+   Markstage's features (the head kit, page types, authors, redirects, forms, its WordPress importer), with Astro as
+   the engine underneath. If a feature is missing, write it up for Markstage before writing site code.
+3. **Two phases.** First rebuild the site so it looks exactly as it does today (phase A). Only then change the
    look (phase B).
-3. **Build for change.** One shared component per pattern, and one theme file for every design value. A build
+4. **Build for change.** One shared component per pattern, and one theme file for every design value. A build
    check refuses design values inside components.
-4. **Converters, not hand-typing.** Content moves from WordPress through small programs that can be re-run.
-5. **Every address stays the same.** Same URLs, same redirects, same SEO data, and a sitemap that matches the old
+5. **Converters, not hand-typing.** Content moves from WordPress through small programs that can be re-run.
+6. **Every address stays the same.** Same URLs, same redirects, same SEO data, and a sitemap that matches the old
    one, checked with zero missing pages.
-6. **Check before "done".** After every page, an automatic QA check compares it with the live page. The page is
+7. **Check before "done".** After every page, an automatic QA check compares it with the live page. The page is
    done only when it passes and an edit in the editor saves.
-7. **Countries and languages from day one.** Your main market stays at the root; any other country gets its own
+8. **Countries and languages from day one.** Your main market stays at the root; any other country gets its own
    folder, with the right language and hreflang tags on every page.
 
 Read [the principles](principles.md) for why each rule exists.

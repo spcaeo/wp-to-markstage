@@ -54,6 +54,9 @@ folder in step 04.
 
 - **Site settings as locked parts** (step 06): the settings schema, the `getSettings()` helper and the settings
   page are tied to each site's header and footer. Step 06 describes the shape; ask the AI to build it for your site.
+- **The redirects hook** (step 04): a small script, about 60 lines, that lists, adds and removes redirects in one
+  JSON file (Markstage's `redirects: {command}`, see its `docs/API.md`, "The redirects hook"). Markstage has no
+  built-in store yet, so each site writes its own; it is a stop-gap, kept as small as it can be.
 - **Header, footer, popups**: different on every site.
 - **Your content and pictures**: they come from your own WordPress through the converter.
 
@@ -61,6 +64,9 @@ folder in step 04.
 
 - `inventory/`: `python3 -I -m unittest discover -s templates/inventory -p 'test_*.py'` passes (3 tests against a
   fake site, no network). Not yet run against a second real site.
+- `site/tools/stamp-release.mjs`: `node --test templates/site/test/stamp-release.test.mjs` passes (5 tests, in a
+  throw-away git folder, no network): the number is the commit count, builds do not raise it, `MARKSTAGE_BUILD`
+  wins where there is no `.git` folder, and no number stops the build.
 - `site/`: copied into a scratch Astro 7.4.4 project with Markstage 0.5.0 installed. The page converter turned a
   sample WordPress page into `cta` and `faq` sections, stopped on an unknown section, wrote picture sizes, and
   refused to overwrite an edited page. `astro build` passed with 0 `data-ms-` attributes in the output, and

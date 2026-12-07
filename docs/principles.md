@@ -33,7 +33,7 @@ features**. Astro (the tool that builds the pages) is the engine underneath, lik
 the engine for what is yours: the design and the sections. You do not use it to re-make what Markstage ships.
 
 When a feature is **missing**, do not quietly hand-build it for this one site. Write it up first as a **generic
-improvement for Markstage**: what it does, why any site needs it, where it would go, roughly how big. Open an
+improvement for Markstage**: what it does, why any site needs it, where it would go, roughly how big. With the owner's yes, open an
 issue for it on [Markstage's GitHub](https://github.com/spcaeo/markstage/issues). Then, and only then, add the
 smallest stop-gap to the site, marked as temporary, with a note of what it will be replaced by.
 

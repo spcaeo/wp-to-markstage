@@ -47,8 +47,9 @@ Markstage is in an early (0.x, pre-release) stage and is still changing. This gu
   more (see the [FAQ](#faq)).
 - You care that **every address, title and description stays the same**, so your search ranking is not put at risk.
 
-Markstage also has its own importer for posts, pages, pictures and redirects. This guide goes further: it
-rebuilds your site's design too, page by page, and checks each page against the live one.
+Markstage also has its own importer for posts, pages, pictures and old addresses, and this guide uses it for your
+articles. The guide goes further: it switches on Markstage's other features, rebuilds your site's design, page by
+page, and checks each page against the live one.
 
 ## What you get at the end
 
@@ -65,7 +66,7 @@ rebuilds your site's design too, page by page, and checks each page against the 
 
 - [Start here](#start-here)
 - [What you need before you start](#what-you-need-before-you-start)
-- [The big idea, in seven lines](#the-big-idea-in-seven-lines)
+- [The big idea, in eight lines](#the-big-idea-in-eight-lines)
 - [The steps at a glance](#the-steps-at-a-glance)
 - [The templates](#the-templates)
 - [How the wizard works](#how-the-wizard-works)
@@ -151,22 +152,25 @@ happened on that project.
 
 More detail: [docs/00-before-you-start.md](docs/00-before-you-start.md).
 
-## The big idea, in seven lines
+## The big idea, in eight lines
 
 1. **Everything goes through Markstage.** Every word, picture and link must be editable there. No shortcuts.
-2. **Two phases.** First rebuild the site so it looks exactly as it does today (phase A). Only then change the
+2. **Markstage's features first.** A WordPress site uses WordPress's features, not raw PHP; a Markstage site uses
+   Markstage's features (the head kit, page types, authors, redirects, forms, its WordPress importer), with Astro as
+   the engine underneath. If a feature is missing, write it up for Markstage before writing site code.
+3. **Two phases.** First rebuild the site so it looks exactly as it does today (phase A). Only then change the
    look (phase B).
-3. **Build for change.** One shared component per pattern, and one theme file that holds every design value
+4. **Build for change.** One shared component per pattern, and one theme file that holds every design value
    (colours, fonts, sizes, spacing, corners, shadows, motion). A build check refuses design values inside
    components, and a theme-swap test proves the theme file really controls every page. Then a new look is a
    change to that one file and a few shared parts, not a rewrite.
-4. **Converters, not hand-typing.** Content moves from WordPress through small programs that can be re-run.
-5. **Every address stays the same.** Same URLs, same redirects, same SEO data, and a sitemap that matches the old
+5. **Converters, not hand-typing.** Content moves from WordPress through small programs that can be re-run.
+6. **Every address stays the same.** Same URLs, same redirects, same SEO data, and a sitemap that matches the old
    one, checked with zero missing pages.
-6. **Check before "done".** After every page, an automatic QA check compares it with the live page (text, links,
+7. **Check before "done".** After every page, an automatic QA check compares it with the live page (text, links,
    pictures, SEO, layout, accessibility, editability). The page is done only when it passes and an edit in the
    editor saves.
-7. **Countries and languages from day one.** Today's addresses stay at the root for your main market; any other
+8. **Countries and languages from day one.** Today's addresses stay at the root for your main market; any other
    country gets its own folder (for example `/en-ca/`), with the right language and hreflang tags on every page and
    a country switch in the footer. Built into the foundation even if only one market goes live first.
 
@@ -219,6 +223,10 @@ This is a guide, not a finished product. Please read this part before you start.
   settings were finished and checked on one real site (about 150 pages).
 - **Planned, not yet proven on a full move:** steps 09 to 11 (all other pages, going live, the new look). They are
   the agreed plan, built from Markstage's own docs and the gaps found so far; each page says so at the top.
+- **From an audit of the real move, not yet run end to end:** the "Markstage features first" rule, the checklist of
+  features to switch on (steps 03 and 04) and using Markstage's importer for articles (step 09). An independent
+  read-only audit of the real move found them, and each is checked against Markstage's own docs. They are the plan
+  for what to do next on that site, and have not yet been run to the end.
 - **Tools:** the templates have automatic tests that run on every change (the badge at the top). They need no
   network and no browser. The QA tool was also run end to end on a scratch project; the address check was only run
   on fake sites. See "How these were checked" in [templates/README.md](templates/README.md).
@@ -259,7 +267,7 @@ Console (Google's free report on how it sees your site) for a few weeks.
 **What about forms, plugins and WooCommerce?**
 Covered: pages and other content types, menus, pictures, redirects, SEO data (Rank Math, or another SEO plugin
 with a small change to one function), contact forms that arrive in Markstage's own inbox (text only, no file
-uploads, no captcha by default; see step 10), and countries and languages. Not covered: an online shop
+uploads, no captcha except Cloudflare Turnstile; see step 10), and countries and languages. Not covered: an online shop
 (WooCommerce), member logins, comments, and anything a plugin does that is not content. Those need a separate
 service or a custom build. The inventory step lists your plugins, so you see this before you start.
 
