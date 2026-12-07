@@ -184,7 +184,7 @@ Read [docs/principles.md](docs/principles.md) for why each rule exists.
 | [05. Build the first page](docs/05-build-the-first-page.md) | The home page, section by section, converted from WordPress | 30 min |
 | [06. Site settings](docs/06-site-settings.md) | Header, footer, popups and the 404 page, editable in Markstage | 20 min |
 | [07. Compare with live (QA)](docs/07-compare-with-live.md) | The automatic QA cross-check of each page against the live one | 20 min |
-| [08. Checks before "done"](docs/08-done-checks.md) | The four checks every page must pass | 15 min |
+| [08. Checks before "done"](docs/08-done-checks.md) | The five checks every page must pass | 15 min |
 | [09. All other pages](docs/09-all-other-pages.md) | One page per template first, then the rest in batches; redirects, SEO data, sitemap | 1 to 2 h over several days |
 | [10. Going live](docs/10-going-live.md) | The editor on your own server, forms, fonts, switching the address | 1 to 2 h |
 | [11. The new look](docs/11-new-look.md) | Phase B: restyle through the theme file and shared parts, after the theme-swap test passes | 1 h per review |

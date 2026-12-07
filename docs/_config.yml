@@ -1,0 +1,31 @@
+title: "Move your WordPress site to Markstage"
+description: "A step-by-step, AI-guided way to move a whole WordPress site to Markstage, the Git-based CMS where your team edits the real page. Same URLs and SEO, QA on every page."
+url: "https://spcaeo.github.io"
+baseurl: "/wp-to-markstage"
+lang: en
+theme: jekyll-theme-cayman
+show_downloads: false
+
+# jekyll-seo-tag: the image shown when a link to the site is shared
+image: /assets/social-preview.png
+twitter:
+  card: summary_large_image
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-relative-links
+
+relative_links:
+  enabled: true
+  collections: false
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Keep these out of the website (they are for the repository only)
+exclude:
+  - assets/social-preview.html
