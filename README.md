@@ -1,10 +1,77 @@
-# WordPress to Markstage: a step-by-step guide
+# Move your WordPress site to Markstage
 
-This guide helps you move a whole WordPress website to **Markstage**, with an AI assistant doing the technical work.
-You do not need to write code. You give the AI access, answer its questions one at a time, and check its work at
-a few clear points.
+**A step-by-step guide, led by an AI assistant, to move a whole WordPress website to
+[Markstage](https://github.com/spcaeo/markstage): the Git-based CMS where your team edits the real page.**
+You do not need to write code. You give the AI access, answer its questions one at a time, and check its work at a
+few clear points.
 
----
+[![Star Markstage on GitHub](https://img.shields.io/github/stars/spcaeo/markstage?label=Markstage&style=social)](https://github.com/spcaeo/markstage)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Tests](https://github.com/spcaeo/wp-to-markstage/actions/workflows/test.yml/badge.svg)](https://github.com/spcaeo/wp-to-markstage/actions/workflows/test.yml)
+[![Works with Claude Code](https://img.shields.io/badge/works_with-Claude_Code-d97757)](https://claude.com/claude-code)
+
+[Guide website](https://spcaeo.github.io/wp-to-markstage/) ·
+[Markstage](https://github.com/spcaeo/markstage) ·
+[Start here](#start-here) ·
+[FAQ](#faq)
+
+## What is Markstage?
+
+[Markstage](https://github.com/spcaeo/markstage) is a **Git-based CMS** (a content management system, the place
+where your team edits the site) for sites built with **Astro** (a tool that turns content files into a fast
+website). It is the editor you move to when you leave WordPress. What it gives you:
+
+- **Edit on the real page.** Your team changes words, pictures and links by clicking on the page itself, drawn in
+  your own design, not in form boxes.
+- **Nothing is lost.** Every save is a change in **git** (a history of every change), in the writer's own name.
+  You can see exactly what moved and go back to any version.
+- **No plugins and no database to patch.** Your content is plain files in your own git repository. There is no
+  content database to maintain and no plugin updates to keep up with.
+- **Fast pages.** Your live site stays plain, static pages. On one real move, a phone speed score went from
+  71 to 99 (Markstage's own report, measured in October 2026).
+- **A team workflow included.** Forms that land in your own inbox, menus, redirects, drafts, scheduled publishing,
+  releases and roles.
+- **Countries and languages built in.** A copy of every page per region, with the right `hreflang` tags (the tags
+  that tell Google which page is for which country).
+
+Markstage is in an early (0.x, pre-release) stage and is still changing. This guide pins the version it uses.
+
+**[⭐ Star Markstage on GitHub → https://github.com/spcaeo/markstage](https://github.com/spcaeo/markstage)**
+
+## Who is this for?
+
+- You own or run a **WordPress** site and want to move it to Markstage, and you do **not** want to learn to code.
+- You have an **AI coding assistant** (this guide was written with [Claude Code](https://claude.com/claude-code))
+  that can run commands on your computer.
+- Your site is content-led: pages, articles, menus, forms and pictures. A site with a shop or member logins needs
+  more (see the [FAQ](#faq)).
+- You care that **every address, title and description stays the same**, so your search ranking is not put at risk.
+
+Markstage also has its own importer for posts, pages, pictures and redirects. This guide goes further: it
+rebuilds your site's design too, page by page, and checks each page against the live one.
+
+## What you get at the end
+
+- Every page of your site, **editable in Markstage** by clicking on it.
+- The **same addresses and the same SEO data** (titles, descriptions, canonical tags), with your redirects carried
+  over and a sitemap that matches the old one.
+- **International SEO ready**: countries and languages with `hreflang`, even if only one market goes live first.
+- A **QA report for every page** (QA means quality assurance): text, links, pictures, SEO tags, layout on a
+  desktop and a phone, accessibility, and "can I edit this in Markstage?".
+- **One theme file** that holds every colour, font and size, so a future redesign is a change to one file, not a
+  rewrite.
+
+## Contents
+
+- [Start here](#start-here)
+- [What you need before you start](#what-you-need-before-you-start)
+- [The big idea, in seven lines](#the-big-idea-in-seven-lines)
+- [The steps at a glance](#the-steps-at-a-glance)
+- [The templates](#the-templates)
+- [How the wizard works](#how-the-wizard-works)
+- [Status: what is proven](#status-what-is-proven)
+- [FAQ](#faq)
+- [Contributing, licence and links](#contributing-licence-and-links)
 
 ## Start here
 
@@ -32,11 +99,10 @@ commands works too):
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-**4. Download this guide** into a folder called `wp-to-markstage` in your home folder. Replace
-`<this-guide-url>` with the address of this guide's git page (it ends in `.git`):
+**4. Download this guide** into a folder called `wp-to-markstage` in your home folder:
 
 ```
-git clone <this-guide-url> ~/wp-to-markstage
+git clone https://github.com/spcaeo/wp-to-markstage.git ~/wp-to-markstage
 ```
 
 **5. Open the folder:**
@@ -73,17 +139,6 @@ you never share your own), and your live site's address.
 This guide is written from a real move: a healthcare software company's site with about a hundred and fifty pages,
 several content types, about two hundred redirects and a custom design. Everything here, including the mistakes,
 happened on that project.
-
-## What is Markstage?
-
-Markstage is a content editor (a CMS, a "content management system") for websites built with **Astro**
-(a tool that turns content files into a fast website). Your team edits words, pictures and links by clicking on
-the real page. Every change is saved as a file in **git** (a history of every change, so nothing is ever lost).
-
-- Markstage: https://github.com/spcaeo/markstage
-- Markstage is under the **Elastic License 2.0** (free to use for your own sites; you may not sell it as a hosted
-  service). Read its licence before you start.
-- This guide and its templates are under the **MIT licence** (see `LICENSE`). Use them as you like.
 
 ## What you need before you start
 
@@ -156,9 +211,84 @@ out of git, lead you through the steps in order, re-state the rules at each step
 page, and keep a progress file (`conversion/PROGRESS.md`, never committed) so a later session resumes where you
 stopped. [docs/wizard-plan.md](docs/wizard-plan.md) lists its questions.
 
-## Status
+## Status: what is proven
 
-This is a guide, not a finished product. The steps are the ones that worked on one real site. Steps 09 to 11 are
-the agreed plan and had not all been run end to end when this was written; each says so at the top. The QA tool
-and the theme-swap test are described in full in the docs; their templates come next (see
-[templates/README.md](templates/README.md)).
+This is a guide, not a finished product. Please read this part before you start.
+
+- **Proven on a real move:** steps 00 to 08. The inventory, the foundation, the home page, the menus and the site
+  settings were finished and checked on one real site (about 150 pages).
+- **Planned, not yet proven on a full move:** steps 09 to 11 (all other pages, going live, the new look). They are
+  the agreed plan, built from Markstage's own docs and the gaps found so far; each page says so at the top.
+- **Tools:** the templates have automatic tests that run on every change (the badge at the top). They need no
+  network and no browser. The QA tool was also run end to end on a scratch project; the address check was only run
+  on fake sites. See "How these were checked" in [templates/README.md](templates/README.md).
+- **Markstage itself** is pre-release (0.x). Try it on a copy first.
+
+## FAQ
+
+**Why Markstage instead of WordPress?**
+WordPress is mature, and it has a huge number of plugins. Markstage makes a different trade. Your team edits on the
+real page, in your own design. Every save is a change in git, in the writer's name, so you can see what moved and
+go back. Your content is plain files in your own repository, so there is no content database and no plugins or
+themes to keep patching. The live site is static pages, so it is fast. Forms, menus, redirects, drafts,
+scheduled publishing and roles are included, and so are countries and languages with `hreflang`. The cost: Markstage is
+newer and smaller, and it has no plugin shop. If you depend on a lot of plugins, read the answer on plugins below.
+
+**What does it cost?**
+This guide and its tools are free (MIT licence). Markstage is free to run for your own sites and your clients'
+sites. You pay for things you choose yourself: an AI assistant (a subscription or usage fees), a place to host
+the editor and the site, and your domain. The cost of the AI depends on the size of your site. We do not have a
+number that fits every site.
+
+**How long does it take?**
+Your own time for steps 00 to 08 is about 3 to 4 hours, in short checks (the table above lists each step).
+Steps 09 to 11 add more, spread over several days, mostly checking pages. The AI does the long work in between.
+On the real move the foundation and the first pages were built in one day, with several AI builders working side
+by side. A big site takes longer. Steps 09 to 11 have not been timed on a full move yet.
+
+**Do I need to know how to code?**
+No. You copy a few commands into the Terminal once, answer the assistant's questions in plain words, and open
+pages in your browser to check them. The assistant writes and runs the code. It tells you what it is doing.
+
+**Will my SEO survive?**
+The guide is built around that goal: the same addresses (trailing slash too), the same titles, descriptions and
+canonical tags, your redirects carried over, a sitemap checked against the old one with zero missing pages, and a
+QA check on every page. No guide can promise your ranking will not move. After you switch, watch Google Search
+Console (Google's free report on how it sees your site) for a few weeks.
+
+**What about forms, plugins and WooCommerce?**
+Covered: pages and other content types, menus, pictures, redirects, SEO data (Rank Math, or another SEO plugin
+with a small change to one function), contact forms that arrive in Markstage's own inbox (text only, no file
+uploads, no captcha by default; see step 10), and countries and languages. Not covered: an online shop
+(WooCommerce), member logins, comments, and anything a plugin does that is not content. Those need a separate
+service or a custom build. The inventory step lists your plugins, so you see this before you start.
+
+**Can I keep WordPress running meanwhile?**
+Yes. The assistant only reads your WordPress and changes nothing in it. Your live site stays on WordPress until
+step 10, and you decide when the address switches.
+
+**Which AI assistants work?**
+This guide was written and tested with Claude Code. Another assistant that can run commands on your computer may
+work: `AGENTS.md` carries the same instructions as `CLAUDE.md`. We have not tested others.
+
+**Is Markstage open source?**
+Markstage is source-available under the Elastic License 2.0: the code is public and free to use and change, but
+you may not offer it to others as a hosted service. That is not an OSI "open source" licence. Read its
+[licence](https://github.com/spcaeo/markstage/blob/main/LICENSE) before you start. This guide and its templates are
+MIT.
+
+**Is all of this proven?**
+Not all of it. Steps 00 to 08 come from one real move. Steps 09 to 11 are the plan and have not been run on a full
+move yet (see [Status](#status-what-is-proven)). If you try it, please [share what happened](CONTRIBUTING.md).
+
+## Contributing, licence and links
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): report a conversion, suggest a lesson, run the tests.
+- [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- Guide website: https://spcaeo.github.io/wp-to-markstage/
+- Markstage: https://github.com/spcaeo/markstage (Elastic License 2.0)
+- This guide and its templates: MIT licence (see [LICENSE](LICENSE)).
+
+---
+
+Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.
