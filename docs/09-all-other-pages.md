@@ -10,7 +10,68 @@ every old address still works.
 
 > **Honest note.** On the real move this guide comes from, the home page, menus and site settings were finished
 > and checked when this guide was written. The steps below are the agreed plan for the rest, based on the
-> research reports. They have not all been run end to end yet. Update this page when they are.
+> research reports. They have not all been run end to end yet. Update this page when they are. Markstage's
+> WordPress importer has been tried by Markstage on two real sites, but not yet on the move this guide comes from.
+
+## First, split the pages by kind
+
+A WordPress site's pages are not all the same kind, and the two kinds use different tools. Sort them before you
+convert anything.
+
+| Kind | What it looks like | Tool |
+|---|---|---|
+| **Articles** (blog-like) | Flowing text: headings, paragraphs, lists, a few pictures, the same shape on every page | **Markstage's own WordPress importer**, with a rules file (principle 2: use Markstage's feature) |
+| **Section-built pages** (landing pages, service pages, the home page) | Distinct bands: a hero, cards, tabs, an FAQ, a call to action | **Converters** you write, one per section type (as for the home page in step 05) |
+
+**How to tell which is which.** Look at two things, and check a sample of each type by eye:
+
+1. **A layout field in WordPress.** Many sites keep a field that says which layout a page uses. On the real move
+   (a healthcare software company's site) it was a custom field called `contentLayout`: the value `blog` meant an
+   article and `service` meant a landing page. Roughly two thirds of what the old site called "articles" were
+   really the first kind, and one third were landing pages in disguise, living in the same content types. Ask the
+   AI to count the values of that field in the inventory export (step 02).
+2. **The page's structure.** If there is no such field, open a sample page of each content type. Text that flows
+   under one heading is an article. A page of several bands with their own classes is a section page. Posts are
+   usually articles, pages are usually section pages, and custom post types need a look at each.
+
+Write the split into `conversion/PROGRESS.md` as two counts, and ask the person to confirm them before you
+start. A page of the wrong kind in the wrong tool is the most expensive mistake in this step.
+
+### Articles: Markstage's WordPress importer
+
+The importer (`docs/IMPORT.md` in the Markstage repo) brings over posts and pages, custom post types, ACF fields
+(WordPress's custom field plugin), Rank Math or Yoast titles and descriptions, authors, dates, pictures and old
+addresses, and is safe to run again. How to use it:
+
+1. **Get the content in.** Either the WordPress **export file** (Tools › Export › All content, an `.xml` file), or
+   the site's **REST API** with an application password. Use the export file when a security plugin blocks the
+   REST API (it was blocked on the real move). The importer runs on a Markstage **server**, not in the site
+   folder, so start a local Markstage server first. It runs from the editor (More tools › Import a site) or with
+   `markstage-server import`.
+2. **Switch on authors first** (step 03 checklist), so the importer can create them.
+3. **Write a rules file.** It says which of your site's own blocks become which MDX component (a call-to-action
+   box, an FAQ, a row of cards) and where each prop comes from. The importer sends each content type to a
+   collection with `types`, keeps each page's real address (`fields: {url: 'permalink'}`), takes the public
+   address as `publicUrl`, and maps custom fields with `acf.<name>`. Keep the file in the site's own repository.
+4. **Dry run first** (`--dry`, or "plan" in the editor). Nothing is written. Read the plan with the person: the
+   counts, the pages that already exist, the pictures without alt text, the blocks it could not convert.
+5. **Run one part first**: `only` set to a single path, then the rest, with the same rules.
+6. **Everything arrives as a draft.** Publish each page when it is checked.
+
+Two limits to say out loud:
+
+- **The importer cannot fill JSON sections yet.** Its rules write MDX components only. That is why landing pages
+  stay with your own converters. To use a rules file, the article collection must be an MDX collection (in a plain Markdown
+  collection the rules are not used). In the editor the components show as cards, and their list settings, such as
+  FAQ items, are read-only there for now.
+- **An export file does not carry everything.** Rank Math's title, description and canonical come along, but not
+  its robots setting (noindex) or its focus keyphrase. Check every page's robots setting against the inventory
+  from step 02: a page hidden from Google must stay hidden. And **redirects never come along** (see below).
+
+### Section-built pages: converters
+
+As in step 05: one converter per section type, reusing the existing section types and adding a new one only for
+a truly new pattern. These pages are always one at a time first, then in batches (next section).
 
 ## The order: small first, then in batches
 
@@ -52,18 +113,24 @@ converters. Run the QA check on every page. Give me the list of every page with 
 failure before you call the batch done. Then run the edit-and-save check on 3 pages of the batch.
 ```
 
-For long articles:
+For the articles (the first kind), after the dry run has been read and approved:
 
 ```
-For article-style pages (mostly flowing text), use a Markdown collection instead of sections, keeping headings,
-links, pictures and tables. Keep every SEO field (title, description, canonical, robots, focus keywords).
+Import the articles with Markstage's own WordPress importer, from <the export file or the REST API>. Do not write
+an article converter. Only pages of the article kind (<the layout field and its value, or the list of types>); leave
+out the landing pages. Authors are switched on. Write the rules file from my site's blocks, send each content type
+to the right collection, keep every page's address, and run the dry run first. Show me the plan in simple words.
+Then run one part (<one path>), and tell me when it is ready for me to review. Keep every SEO field (title,
+description, canonical, robots, focus keywords): the export file lacks robots and focus keywords, so fill them
+from the inventory.
 ```
 
 For addresses, redirects, SEO and the sitemap:
 
 ```
 Keep every URL exactly as it is in the inventory, with the same trailing slash. Carry over every redirect from
-redirects.csv with the same target and code. Keep every page's title, description, canonical, robots, Open
+redirects.csv with the same target and code: load them into the redirects hook's file (step 04), because the
+WordPress export does not contain redirects made by an SEO plugin. Keep every page's title, description, canonical, robots, Open
 Graph tags and structured data; pages that are noindex stay noindex and stay out of the sitemap. Build the
 sitemap from the content so it lists the same URLs as the old one. Add a check that every URL in the old sitemap
 and the inventory either has a page or redirects to the same target as before: zero missing, zero 404s.
@@ -82,7 +149,10 @@ A page that is noindex is noindex in every market and emits no hreflang.
 
 - **Same address, same trailing slash.** `/services/web-design/` stays exactly that. Set the site's trailing-slash
   setting to match the old site, and build every link the same way.
-- **Every redirect carries over**, with the same target and the same code (301 or 302).
+- **Every redirect carries over**, with the same target and the same code (301 or 302). Redirects made in an SEO
+  plugin (Rank Math, Redirection) sit in the plugin's own database table, so they are **not** in the WordPress
+  export file. The source is the inventory's redirect list (`redirects.csv`, step 02). Load it into the redirects
+  hook's file (step 04); the Redirects screen in the editor then shows, checks and tests every one.
 - **SEO data carries over**: title, description, canonical, robots, Open Graph tags and structured data, from
   the inventory, into fields the editor can change.
 - **Noindex pages stay noindex.** A page hidden from Google today stays hidden, and is left out of the sitemap.
@@ -93,13 +163,18 @@ A page that is noindex is noindex in every market and emits no hreflang.
 
 - Reuses sections. On the real move about a hundred and fifty URLs fell into about a dozen real layouts; most pages of one template
   had identical structure, so one converter per section type covers them all.
-- Uses Markdown for article pages and JSON sections for landing pages.
+- Uses the importer (MDX) for article pages and its own converters (JSON sections) for landing pages, after the
+  split above is agreed.
 - Keeps the WordPress id on each page, so the converter can be re-run safely and redirects can be traced.
 - Never overwrites a page that someone already edited in Markstage, unless told to (`--force`).
-- Brings over the redirects and adds a check that no old URL is lost.
+- Loads the redirects from the inventory's redirect list into the hook's file, and adds a check that no old URL is lost.
+- After the articles are in, switches on `topics` (one file per pillar page) and runs `markstage-server media index`
+  so the library lists the picture files.
 
 ## How you check it worked
 
+- The split is written down: how many pages are articles, how many are section pages, and you agreed.
+- For articles: the dry-run plan was read before the run, and the importer's review list is empty or each note is handled.
 - A list: every URL from the inventory, its new file, its QA result, and its status (converted, redirected, or
   dropped on purpose with a reason).
 - The first page of each template checked by you in the editor; 3 pages per batch edited and saved.
@@ -108,6 +183,13 @@ A page that is noindex is noindex in every market and emits no hreflang.
 
 ## Common problems
 
+- **A landing page sent through the article importer** (or an article through a section converter). The page
+  arrives as flat Markdown with its bands lost, or as a pile of one-off sections. Sort by kind first.
+- **Writing an article converter anyway.** Markstage's importer already does posts, custom types, ACF fields,
+  SEO titles, authors, pictures and old addresses. Use it, and give its rules file the site's blocks.
+- **Pictures stored twice.** The importer stores pictures under `media.dir/<year>/<month>/`. Your converter uses
+  the old WordPress folder names. Do not run both over the same pictures, or the same picture lands in two
+  folders. Pick one pipeline per page kind and run `media index` for the files already on disk.
 - **A trailing slash lost.** Astro can build `/about` or `/about/`. Pick the one your old site uses, once, in
   the site's settings, and let the address check catch any page that differs.
 - **A pattern that is nearly the same.** Use a named variant on the existing section, not a copy of it.

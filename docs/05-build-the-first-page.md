@@ -16,6 +16,13 @@ the end. That is why the first **4 to 5 pages go one at a time**: the home page 
 of each main template, each checked in the Markstage editor and against the live site before the next starts.
 Only then does the AI convert the rest, in batches by template.
 
+## Which tool for this page
+
+A home page is a **section-built page**: bands of different patterns (a hero, cards, tabs, an FAQ, a call to
+action). Those go through the converters you write in this step. Flowing articles (blog posts) are different:
+they go through Markstage's own WordPress importer, in step 09. Step 09 shows how to tell the two kinds apart.
+Do not write your own article converter.
+
 ## What you do
 
 1. Ask for the home page (prompt below).
@@ -29,8 +36,8 @@ Build my home page in Markstage on my computer, looking exactly like the live ho
 it is ready for me to review in a fully working Markstage editor.
 - One section type per pattern on the page (hero, cards, FAQ, testimonials ...), each with named variants
   where the layout really differs. Reuse the shared parts.
-- One converter per section type. The words, pictures and links come from WordPress through the converter,
-  never typed by hand.
+- One converter per section type (Markstage has no importer for section pages yet, so these are ours). The
+  words, pictures and links come from WordPress through the converter, never typed by hand.
 - Follow docs/BUILDING.md. Compare each section with the live site at 1440 and 390 pixels wide.
 - When it is built, run the QA check (npm run qa -- /) and fix everything it finds before you tell me it is
   ready. Show me the report in simple words.
@@ -51,6 +58,8 @@ it is ready for me to review in a fully working Markstage editor.
 - Restarts the local server so it sees the new section types.
 - Measures each section against the live page (see step 07).
 - Runs the QA check against the live home page (step 07) and fixes what it finds.
+- Checks Markstage's docs before writing anything the site might get from Markstage itself (a head tag, a form
+  check, a redirect), as in principle 2.
 - Opens the page in the editor, changes one word, saves, and checks that only that word changed in the file.
 - If you have more than one market: checks the home page in each market's copy (for example `/` and `/en-ca/`):
   each has its own `lang`, a canonical to itself, and the same hreflang set plus `x-default`. The footer's

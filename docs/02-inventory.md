@@ -38,6 +38,8 @@ You can point the AI at `templates/inventory/build_inventory.py` in this guide a
 - Asks WordPress for every published item of every type, with its SEO fields, plus menus, categories, tags,
   authors, redirects and the media library. On the real move the REST API was blocked by a security plugin, but
   GraphQL (the WPGraphQL plugin) was open.
+- Looks for a custom field that says which layout a page uses, and counts its values per content type. Step 09
+  uses it to tell articles from landing pages.
 - Logs in to the admin to count drafts, private items and the bin, which public data cannot show.
 - Crawls every URL it found and records status, redirects and SEO fields.
 - Writes `INVENTORY.md` plus `urls.csv`, `wp-content.csv`, `redirects.csv`, `menus.json`, `media.csv`,
@@ -93,6 +95,9 @@ the pages marked "hidden from Google" the ones you meant to hide?
 - **The media library is mostly unused.** Copy only the files live pages use. Here that was well under a tenth of the library.
 - **Leftovers.** Old tags and categories that belong to nothing live (several hundred tags here). Decide to drop them; do not
   migrate them by accident.
+- **Redirects are only here.** Redirects made in an SEO plugin (Rank Math, Redirection) are not in a WordPress
+  export file. This list is the only source for them, so keep `redirects.csv` safe; step 09 loads it into
+  Markstage's redirects hook.
 - **Small SEO gaps.** For example one page with no meta description. Note them; fix them in the new site.
 - **A GraphQL field fails.** Some fields error on some sites (menu locations, file size). The AI removes or
   moves the field and re-runs; the script is built to be re-run.
