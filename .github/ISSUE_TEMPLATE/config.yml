@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A bug or a missing feature in Markstage itself
+    url: https://github.com/spcaeo/markstage/issues
+    about: The editor has its own repository. Report editor bugs and ideas there, not here.

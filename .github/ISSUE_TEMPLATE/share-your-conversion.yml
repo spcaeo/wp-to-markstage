@@ -1,0 +1,49 @@
+name: Share your conversion / lesson learned
+description: Tell us how a move went, or a rule that would have saved you time.
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Steps 09 to 11 have not been proven on a full move, so your report helps most there.
+        **Never paste a password, token, login or private address here.** You do not need to name your site.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you sharing?
+      options:
+        - A conversion (how a move went)
+        - A lesson learned (a rule that prevents a mistake)
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Size of the site
+      description: About how many pages, and which kinds of content?
+      placeholder: about 40 pages, a blog and a services section
+  - type: dropdown
+    id: reached
+    attributes:
+      label: How far did you get?
+      options:
+        - "Steps 00 to 03"
+        - "Steps 04 to 06"
+        - "Steps 07 and 08"
+        - "Step 09"
+        - "Step 10 (live)"
+        - "Step 11"
+  - type: textarea
+    id: story
+    attributes:
+      label: What happened
+      description: What worked, what did not, what it cost you. For a lesson, add the rule that prevents it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Safe to post
+      options:
+        - label: I removed every password, token, login and private address from this report.
+          required: true

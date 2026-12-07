@@ -1,0 +1,41 @@
+name: Bug in a template tool
+description: A tool in templates/ fails or gives a wrong answer.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a password, token, login or private address here.** Hide them in any command or log first.
+  - type: input
+    id: tool
+    attributes:
+      label: Which tool?
+      placeholder: templates/tools/qa, templates/inventory/build_inventory.py, ...
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: Paste the exact message. Short is fine.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Node.js and Python versions
+      placeholder: node v24.4.0, Python 3.12.1
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Safe to post
+      options:
+        - label: I removed every password, token, login and private address from this report.
+          required: true

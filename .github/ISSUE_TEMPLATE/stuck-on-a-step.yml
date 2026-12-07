@@ -1,0 +1,47 @@
+name: Stuck on a step
+description: You are following the guide and cannot go on.
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for asking. **Never paste a password, token, login or private address here.** Hide them in
+        any message or screenshot first.
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step are you on?
+      options:
+        - "00. Before you start"
+        - "01. Give access"
+        - "02. Inventory"
+        - "03. Study and plan"
+        - "04. Foundation"
+        - "05. Build the first page"
+        - "06. Site settings"
+        - "07. Compare with live (QA)"
+        - "08. Checks before done"
+        - "09. All other pages"
+        - "10. Going live"
+        - "11. The new look"
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead? Paste the exact message if there is one.
+    validations:
+      required: true
+  - type: input
+    id: assistant
+    attributes:
+      label: Which AI assistant are you using?
+      placeholder: Claude Code
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Safe to post
+      options:
+        - label: I removed every password, token, login and private address from this report.
+          required: true
