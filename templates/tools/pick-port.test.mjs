@@ -67,12 +67,12 @@ test('--count 2 gives two distinct odd ports', async () => {
 });
 
 test('--port N --write: N is kept when N and N+2 are free; scripts get the flags, other parts stay', async () => {
-  const file = pkgFile({ dev: 'node tools/stamp-release.mjs; astro dev --port 18237 --host localhost', preview: 'astro preview --port <preview-port>', build: 'astro build' });
+  const file = pkgFile({ dev: 'node tools/check-components.mjs; astro dev --port 18237 --host localhost', preview: 'astro preview --port <preview-port>', build: 'astro build' });
   const { stdout, stderr } = await pick('--port', '34417', '--write', file);
   assert.equal(stdout.trim(), '34417');
   assert.equal(stderr, '');
   const { scripts } = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.equal(scripts.dev, 'node tools/stamp-release.mjs; astro dev --port 34417 --host 127.0.0.1');
+  assert.equal(scripts.dev, 'node tools/check-components.mjs; astro dev --port 34417 --host 127.0.0.1');
   assert.equal(scripts.preview, 'astro preview --port 34419 --host 127.0.0.1');
   assert.equal(scripts.build, 'astro build');
 });

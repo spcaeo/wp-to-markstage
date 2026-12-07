@@ -20,8 +20,10 @@ changing the theme and the shared components only. Every rule below protects pha
    a primitive (`--p-*`), a semantic colour name (`--color-*`) or a shadow (`--shadow-*`). A component token
    (`--btn-*`, `--card-*`, `--sec-*`) is `var(--color-...)` or `color-mix()` of those, never a raw colour, so
    changing "border grey" once in the theme changes every border. Need a new value? Add a token in your area of the theme file (below
-   your `@tokens:` anchor line), then use it. `tools/check-components.mjs` fails the build otherwise; do not add
-   to its allow-list to get past it. The theme-swap test (`npm run test:theme`) must keep passing.
+   your `@tokens:` anchor line), then use it. **Search the theme for the name first**: a name already there, set
+   again in the same block, silently overrides the old one and moves every section that read it (the check fails
+   on it, rule 7). `markstage check tokens` and `tools/check-components.mjs` fail the build otherwise; do not add
+   to the allow-list to get past it. The theme-swap test (`npm run test:theme`) must keep passing.
 3. **One component per pattern.** A section type is a folder `src/components/sections/<type>/` with `schema.ts`
    (zod, `export default z.object({...})`) and `Section.astro`. Folders register themselves. Use **named variants**
    (`z.enum([...])`) for real layout differences, never free-text style words, never a one-off copy of a component.
@@ -37,8 +39,11 @@ changing the theme and the shared components only. Every rule below protects pha
    height}`, link `{text, href}`, button, tone, section head).
 7. **Converters, not hand-typing.** Each section type has `migration/convert/sections/<type>.mjs` exporting
    `match(el)` and `convert(el, ctx)` (helpers in `migration/lib/html.mjs`). Content comes from the WordPress export
-   (`migration/export/*.json`), never typed by hand. While building: `node migration/convert/pages.mjs / --partial
-   --force`; the final run has no `--partial`. **The converter fails loudly:** a block of the page that is not a
+   (`migration/export/*.json`), never typed by hand. While building, in your scratch copy of the site (see "Working
+   with several builders"): `node migration/convert/pages.mjs / --partial --out <scratch>/pages`; the final run has no
+   `--partial`. **Never run it with `--force` over committed pages to "prove" it is unchanged**: that replaces
+   whatever is uncommitted there. Write to a scratch folder with `--out` and `diff -r` it with `src/content/pages`
+   (`--force` now refuses a page with uncommitted changes). **The converter fails loudly:** a block of the page that is not a
    section and not on the `SKIP_BLOCKS` list in `migration/config.mjs` (each entry with its reason) stops the run
    and is listed. Never add an entry to make a failure go away before you have looked at what it matches. A second
    page of the same family should reuse the section types: add an option or variant to a shared section, set by the
@@ -47,7 +52,12 @@ changing the theme and the shared components only. Every rule below protects pha
    fade-ins switched off, measuring section edges (more than 8 px is flagged). Keep the original spacing, sizes,
    hover and motion. Respect `prefers-reduced-motion`.
 9. **Keep every address.** Same URL, same trailing slash, same redirects, same title, description, canonical,
-   robots, Open Graph and structured data. Noindex pages stay noindex and out of the sitemap.
+   robots, Open Graph and structured data. Noindex pages stay noindex and out of the sitemap. The head and the
+   structured data come from Markstage's `<Head>`, the redirects from its store, the release line from
+   `@markstage/astro/release`: do not hand-build those, and do not store structured data that `<Head>` builds
+   (organization, site, page, breadcrumbs, FAQPage from a `faq` section, VideoObject from a `video` section). When a
+   new Markstage release covers a stop-gap, switch it (the guide's lesson 23): `tools/snapshot-head.mjs` before and
+   after, diff, explain every difference.
 10. **Tracking is off unless the real deploy says so.** `tools/tracking-switch.mjs` is imported first in
    `astro.config.mjs` and sets Markstage's `MARKSTAGE_NO_TRACKING=1` in every build where `SITE_ENV` is not
    `production`. Only the Markstage server's build environment (`commands.env`) sets `SITE_ENV=production`. Never
@@ -69,7 +79,14 @@ the smallest additive edit and list it in your handoff.
   127.0.0.1:<preview-port>; both listen on 127.0.0.1 only). A new section folder needs a restart:
   ask the lead, and check your work with `npx astro build` meanwhile.
 - **Stale content errors** (a field that no longer exists): the lead stops the server, deletes
-  `.astro/data-store.json` and `node_modules/.astro/data-store.json`, and starts it again.
+  `.astro/data-store.json` and `node_modules/.astro/data-store.json`, and starts it again. The lead does the same
+  after any change to the schema (a new field or section type), because a server that still has the old schema
+  re-reads a changed page and drops its new fields.
+- **One dev server per folder.** Two dev servers share one `.astro/data-store.json`. A builder who needs a second
+  one works in a separate copy of the site (a git worktree), which has its own `.astro` folder.
+- **A half-built page stays out of the shared folder.** One invalid page file stops every build, test and dev
+  server for everyone. Build work in progress in your scratch copy; move a page into the shared folder only when
+  `npm run build` passes there.
 - **One headless browser per builder**, started and closed by that builder, pass or fail. Never close a browser you
   did not open.
 
@@ -80,6 +97,9 @@ the smallest additive edit and list it in your handoff.
 3. In the editor: change one field on the page, Save, `git diff` shows only that field, then undo it.
 4. `npm run qa -- <path>` passes: text, headings, links, pictures, SEO, header and footer, layout at 1440 and
    390 px, accessibility, console, editor coverage. Then once more against the built site on the preview server.
+5. **After you change a shared section, a shared component or a token, run QA again on every finished page**, not
+   only on the page you were working on. A change in a shared part moves pages you are not looking at (on the real
+   move a duplicate token moved sections on two finished pages by up to 400 px).
 
 Every report says per claim: ran, or inferred. End with one line: "Cleaned: ..." (browsers closed, servers you
 started stopped by their own pid, scratch files and screenshots deleted).

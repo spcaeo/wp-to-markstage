@@ -1,24 +1,14 @@
 ---
 // EXAMPLE section with a list: each row is a native <details>, rows share a `name` so opening one closes the others.
 // Shows how to bind a list (b('items', 'list')) and each item's fields (b(`items.${i}.question`)).
-// The FAQPage JSON-LD is built here from the same items; it is not stored in the content.
+// No structured data here: Markstage's <Head> (`@markstage/astro/seo`, 0.6.0) builds the FAQPage JSON-LD from this
+// section's `items` ({question, answer}), because the section's kind is `faq`. Keep that name and those two keys.
+// Before 0.6.0 this component wrote its own FAQPage script; that was a stop-gap, and it would now be a second copy.
 import type { SectionProps } from '../_shared/types';
 
 type Props = SectionProps;
 const { value, index, b, mark } = Astro.props;
 const H = `h${value.headingLevel ?? 2}` as 'h2';
-const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-const jsonLd = value.structuredData
-  ? JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: value.items.map((it: { question: string; answer: string }) => ({
-        '@type': 'Question',
-        name: plain(it.question),
-        acceptedAnswer: { '@type': 'Answer', text: plain(it.answer) },
-      })),
-    }).replace(/</g, '\\u003c')
-  : '';
 ---
 <section id={value.id} class="faq sec" {...mark}>
   <div class="wrap">
@@ -32,7 +22,6 @@ const jsonLd = value.structuredData
       ))}
     </div>
   </div>
-  {jsonLd && <div class="faq__ld"><script type="application/ld+json" set:html={jsonLd} /></div>}
 </section>
 
 <style>

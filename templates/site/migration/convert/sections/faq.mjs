@@ -1,7 +1,8 @@
 // EXAMPLE converter: an FAQ block (a heading and <details> rows; the answer is inside the row or in the block that
 // follows it) -> `faq`.
-// The FAQ structured data for Google is NOT converted: the faq component builds it from these items, so a stored
-// copy would be a duplicate (see stripBuilt() in ../pages.mjs).
+// The FAQ structured data for Google is NOT converted: Markstage's <Head> builds the FAQPage from these items (the
+// section kind `faq`, `items` with `question` and `answer`), so a stored copy would be a second one (see stripBuilt()
+// in ../pages.mjs). If you rename the section kind or the two keys, tell Head (the `sectionRules` prop).
 // ADAPT: the classes in match() and the selectors below.
 import { hasClass, text, rich, level } from '../../lib/html.mjs';
 
@@ -22,5 +23,5 @@ export function convert(el) {
     if (!q || !answer) throw new Error(`faq: row ${items.length + 1} ("${q.slice(0, 40)}") has no ${q ? 'answer' : 'question'}`);
     items.push({ question: q, answer });
   });
-  return { heading: text(h), headingLevel: level(h), openFirst: true, structuredData: true, items };
+  return { heading: text(h), headingLevel: level(h), openFirst: true, items };
 }

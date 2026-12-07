@@ -8,6 +8,11 @@
 //
 // The functions match the ones in @markstage/core (localePath, alternates, localeOfPath, emitsHreflang), so what the
 // editor shows in "Languages and regions" is what the site emits.
+//
+// Since Markstage 0.6.0 the page's head tags (canonical, hreflang, x-default, og:locale) are written by `<Head>` from
+// `@markstage/astro/seo`, and `langOf(path)` from `@markstage/astro/seo/data` gives <html lang>: the LocaleHead
+// component that used these helpers was a stop-gap and is gone. What is left here is `switchLinks`, which the footer
+// country switch (components/region/CountrySwitch.astro) uses and Markstage has no feature for yet.
 
 // ---- SETTINGS ------------------------------------------------------------------------------------------------
 export const SETTINGS = {

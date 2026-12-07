@@ -35,7 +35,7 @@ export const page = z.object({
   wpId: z.number().optional(),
   modified: z.string().optional(),
   seo: seo.default({}),
-  /** extra JSON-LD kept from WordPress (for example an Organization graph), minus what the site builds itself */
+  /** extra JSON-LD kept from WordPress, only the types Markstage's <Head> does not build (see BUILT_BY_MARKSTAGE in migration/convert/pages.mjs) */
   extraJsonLd: z.string().optional(),
   sections: z.array(section).default([]),
 });

@@ -44,6 +44,9 @@
   --color-surface-dark: var(--p-slate-900);
   --color-on-dark: var(--p-white);
   --color-focus: var(--p-blue-800);
+  --color-glow: var(--p-blue-glow);
+  --color-on-dark-soft: var(--p-white-soft);
+  --color-on-dark-line: var(--p-white-line);
 
   --font-heading: Georgia, 'Times New Roman', serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
@@ -97,11 +100,10 @@
 
   /* call-to-action band (sections/cta) */
   --cta-pad-y: clamp(56px, 7vw, 96px);
-  --cta-glow: var(--p-blue-glow);
-  --cta-glow-light: var(--p-blue-glow);
-  --cta-text: var(--p-white-soft);
+  --cta-glow: var(--color-glow);
+  --cta-text: var(--color-on-dark-soft);
   --cta-light-bg: var(--color-surface-tint);
-  --cta-media-line: var(--p-white-line);
+  --cta-media-line: var(--color-on-dark-line);
   --cta-media-radius: 18px;
   --cta-title-sm: 24px;
   --cta-glow-dur: 14s;
