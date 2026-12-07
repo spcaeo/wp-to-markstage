@@ -9,4 +9,13 @@
   --ease: ease;
   --color-ink: #111;
   --space-8: 8px;
+  /* rule 6: a raw colour only in a primitive (--p-*), a semantic name (--color-*) or a shadow (--shadow-*) */
+  --p-grey-200: #e5e7eb;
+  --p-grey-line: rgb(15 23 42 / 0.12);
+  --color-line: var(--p-grey-200);
+  --shadow-pop: 0 4px 8px rgb(0 0 0 / 0.2);
+  /* component tokens take their colour from the semantic layer; url() holds a picture, not a colour */
+  --card-border: var(--color-line);
+  --card-wash: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --card-bullet: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='#fff'/>");
 }

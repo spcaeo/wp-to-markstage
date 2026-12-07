@@ -22,10 +22,17 @@ every page, every time. Before phase B, two more checks prove the theme is ready
 
 | # | Check | What it proves | How the AI runs it |
 |---|---|---|---|
-| 6 | **No design values in components** | Every colour, font, size, line height, radius, shadow and motion value comes from the theme file | `node tools/check-components.mjs` (also inside `npm run build`) |
+| 6 | **No design values in components, and no raw colours in component tokens** | Every colour, font, size, line height, radius, shadow and motion value comes from the theme file, and inside the theme file every colour in a component token is `var(--color-...)` or `color-mix()` of those: raw colours stand only in primitives (`--p-*`), semantic colour names (`--color-*`) and shadows (`--shadow-*`) | `node tools/check-components.mjs` (also inside `npm run build`) |
 | 7 | **The theme-swap test** | Swapping the theme file changes every page, the header, the footer and every popup, and the real theme still gives exactly today's look | `npm run test:theme` (save the baseline first: `node tools/theme-swap-test.mjs --save-baseline`, before moving values into tokens) |
 
 Run checks 6 and 7 at the end of phase A, and again whenever a new section type is added.
+
+**Why check 6 looks inside the theme too.** A theme with three layers (primitives, semantic colour names,
+component tokens) only works if the colour in a component token comes from the semantic layer. On the real move
+about 56 component tokens held their own raw colours, so changing "border grey" in one place did not change every
+border, and a restyle would have missed them. Move each raw colour into a `--color-*` name, then let the component
+token read it. A rare exception goes in the check's `allowThemeColours` list, with a reason; the list is empty by
+default.
 
 ## What you give the AI
 
@@ -44,8 +51,8 @@ Before phase B:
 
 ```
 Phase A is finished. Prove the theme is ready: run the design-value check and the theme-swap test, and show me
-the result in simple words. If any component still has its own colour, size or font, move it into the theme
-file and run both again.
+the result in simple words. If any component still has its own colour, size or font, or any component token
+in the theme holds a raw colour instead of var(--color-...), move it into the theme file and run both again.
 ```
 
 ## What the AI does

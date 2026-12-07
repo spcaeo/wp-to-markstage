@@ -61,6 +61,10 @@ Test: edit one field in each part, save, and check the file changed only in that
 - **An old error after the change.** The local server caches content. If it shows an error about a field that no
   longer exists, the AI clears the cache (`.astro/data-store.json` and `node_modules/.astro/data-store.json`)
   and restarts the server.
+- **Raw colours in the header, footer and popups.** These parts have the most one-off values (a border grey, a
+  popup overlay). Give each colour a semantic name in the theme (`--color-line`, `--color-overlay`) and let the
+  component token read it (`--footer-border: var(--color-line)`). The design-value check fails on a raw colour
+  in a component token (step 08).
 - **Words hard-coded in code.** Small labels hide in components ("Skip to content", the 404 text, "Back to
   posts"). Move every one into settings. Search the components for plain text before you call this done.
 

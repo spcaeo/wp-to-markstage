@@ -1,4 +1,9 @@
 :root {
   --fs-body: 16px;
   --color-ink: #111;
+  --card-border: #e5e7eb;
+  --btn-edge: rgb(0 0 0 / 0.5);
+  --panel-line: hsl(210 20% 90%);
+  --chip-wash: color-mix(in srgb, #fff 20%, transparent);
+  --ok-literal: var(--color-ink);
 }

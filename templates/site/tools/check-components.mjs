@@ -12,6 +12,12 @@
 // Rule 5  spacing: no literal px/rem in padding, margin or gap (use a --space-* step or a component token). 0, auto, %, em
 //         and env() are structure.
 //
+// Rule 6  colours in the theme: a theme file has three layers. A raw colour (hex, rgb(), hsl() ...) may stand only in
+//         a primitive (--p-*), a semantic colour name (--color-*) or a shadow (--shadow-*). Every other token, the
+//         component tokens (--btn-*, --card-*, --sec-* ...), must take its colour from the semantic layer:
+//         var(--color-...) or color-mix() of those. So changing "border grey" once in the theme changes every border.
+//         url(...) is ignored (a picture is not a colour). Rare exceptions: SETTINGS.allowThemeColours (empty).
+//
 // Not checked on purpose: widths, heights, positions and breakpoints (layout structure).
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -30,6 +36,12 @@ const SETTINGS = {
   themeDir: 'src/styles/theme',
   // file types that carry styles: 'astro' (style blocks) and 'css' (whole file). Add 'vue', 'svelte' etc. if you use them.
   fileTypes: ['astro', 'css'],
+  // Rule 6: tokens whose names start with one of these may hold a literal colour (the primitive and semantic layers,
+  // and shadows, which need a colour inside the shadow). Keep it as short as it is.
+  literalColourPrefixes: ['--p-', '--color-', '--shadow-'],
+  // Rule 6 exemptions, empty by default: [{ token: /^--brand-gradient$/, reason: 'a gradient the theme cannot name' }].
+  // Each needs a reason. Prefer a new --color-* token over an entry here.
+  allowThemeColours: [],
   /*
    * Allow-list for structural values that are not design. Each entry: file (substring of the path, '*' = any file),
    * prop, value (RegExp tested on the declaration value with var(...) removed), and the reason. Keep it short.
@@ -58,6 +70,18 @@ const EXTRA_FILES = SETTINGS.extraFiles;
 const THEME_DIR = SETTINGS.themeDir;
 const ALLOW = SETTINGS.allow;
 const FILE_RE = new RegExp(`\\.(${SETTINGS.fileTypes.join('|')})$`);
+
+const COLOUR_PREFIXES = SETTINGS.literalColourPrefixes;
+const THEME_COLOURS = [
+  ...[
+    { re: /#[0-9a-fA-F]{3,8}\b(?![-\w])/g, what: 'hex colour' },
+    { re: /\brgba?\(\s*\d/g, what: 'rgb() colour' },
+    { re: /\bhsla?\(\s*\d/g, what: 'hsl() colour' },
+  ],
+  { re: /\b(?:oklch|oklab|lch|lab|hwb)\(\s*[\d.-]/g, what: 'colour function' },
+];
+/** remove url(...) calls (quoted or not) so the colours inside a picture or data URL are not read as colours */
+const stripUrls = (v) => v.replace(/url\(\s*(?:'[^']*'|"[^"]*"|[^)]*)\s*\)/gi, ' ');
 
 const COLOURS = [
   { re: /#[0-9a-fA-F]{3,8}\b(?![-\w])/g, what: 'hex colour' },
@@ -197,8 +221,22 @@ for (const [rel, set] of themeDefs) {
   if (missing.length) problems.push(`${rel}: theme does not set ${missing.length} token(s) the components use: ${missing.join(', ')}`);
 }
 
+// ---- rule 6: raw colours stay in the primitive and semantic layers of the theme
+for (const [rel, text] of themeFiles) {
+  const css = stripUrls(stripComments(text));
+  for (const m of css.matchAll(/(?:^|[;{}\s])(--[\w-]+)\s*:\s*([^;{}]+)/g)) {
+    const [, token, value] = m;
+    if (COLOUR_PREFIXES.some((p) => token.startsWith(p))) continue;
+    if (SETTINGS.allowThemeColours.some((a) => a.token.test(token))) continue;
+    const found = THEME_COLOURS.find(({ re }) => value.match(re));
+    if (found) {
+      problems.push(`${rel}: ${token}: ${value.trim()} (${found.what} in a component token; name the colour in the semantic layer, --color-*, then use var(--color-...) or color-mix() of those)`);
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`Components must use theme tokens (${THEME_DIR}/*.css). ${problems.length} problem(s):\n  ` + problems.join('\n  '));
   process.exit(1);
 }
-console.log(`check-components: no literal colours or design values; all ${used.size} tokens in use exist in the theme`);
+console.log(`check-components: no literal colours (in components or component tokens) or design values; all ${used.size} tokens in use exist in the theme`);

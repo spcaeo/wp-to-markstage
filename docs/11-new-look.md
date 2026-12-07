@@ -21,7 +21,9 @@ You may choose to restyle before going live instead; the wizard asks you.
 Phase B does not start until both of these pass (step 08, checks 6 and 7):
 
 1. **No design values in components.** `node tools/check-components.mjs` passes: every colour, font, size, line
-   height, radius, shadow and motion value comes from the theme file.
+   height, radius, shadow and motion value comes from the theme file, and in the theme file every colour in a
+   component token is `var(--color-...)` or `color-mix()` of those (raw colours stay in `--p-*`, `--color-*` and
+   `--shadow-*`). Otherwise a second theme would have to repeat each raw colour, and would miss some.
 2. **The theme-swap test.** `npm run test:theme` passes. It builds the site with a loud test theme (every
    token set to an obviously different value) and checks that **every page, the header, the footer and every
    popup** changed. Anything that did not change is hard-wired and must be moved into the theme first. It also
