@@ -8,3 +8,10 @@ __pycache__/
 .DS_Store
 # anything a reader runs the inventory into
 inventory-output/
+# your own conversion: progress file, logins, the new site (it has its own git). Never committed here.
+/conversion/
+.env
+.env.*
+*.env
+# QA reports and screenshots made while checking
+qa/reports/
