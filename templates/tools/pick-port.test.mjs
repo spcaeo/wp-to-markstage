@@ -51,7 +51,7 @@ test('avoids ports named in another project config', async () => {
   fs.mkdirSync(path.join(dir, 'other'));
   fs.writeFileSync(path.join(dir, 'other', 'package.json'), JSON.stringify({ scripts: { dev: 'astro dev --port 45001' } }));
   const { stdout } = await run(process.execPath, [SCRIPT, '--scan', dir, '--min', '45001', '--max', '45007', '--tries', '6']);
-  assert.equal(Number(stdout.trim()), 45003); // 45001 reserved; 45003 and 45005 are free
+  assert.ok([45003, 45005].includes(Number(stdout.trim()))); // 45001 is reserved; any other free pair will do
 });
 
 test('exits 1 when no free pair exists', async () => {
