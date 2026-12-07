@@ -6,8 +6,6 @@ lang: en
 theme: jekyll-theme-cayman
 show_downloads: false
 
-# jekyll-seo-tag: the image shown when a link to the site is shared
-image: /assets/social-preview.png
 twitter:
   card: summary_large_image
 
@@ -25,6 +23,8 @@ defaults:
       path: ""
     values:
       layout: default
+      # jekyll-seo-tag: the image shown when a link to a page is shared
+      image: /assets/social-preview.png
 
 # Keep these out of the website (they are for the repository only)
 exclude:

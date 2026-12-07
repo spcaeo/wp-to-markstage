@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Social preview, 1280 x 640</title>
+<!-- Source of social-preview.png (1280x640). Open it in a browser window of that size and take a screenshot, or render it with Playwright. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; }
+  body {
+    background: #0e1a0b;
+    color: #f4f7ee;
+    font-family: -apple-system, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute; right: -180px; top: -220px; width: 760px; height: 760px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(205,247,90,0.20) 0%, rgba(205,247,90,0) 65%);
+  }
+  .slash {
+    position: absolute; right: 86px; top: 70px; width: 14px; height: 170px; background: #cdf75a;
+    transform: rotate(18deg); border-radius: 7px; opacity: .9;
+  }
+  .caret {
+    position: absolute; right: 52px; top: 120px; width: 8px; height: 100px; background: #cdf75a; border-radius: 4px; opacity: .55;
+  }
+  main { position: absolute; left: 84px; top: 74px; right: 84px; }
+  .lead { font-size: 54px; font-weight: 500; color: #c9d6bb; letter-spacing: -0.5px; }
+  .brand {
+    font-size: 214px; font-weight: 800; color: #cdf75a; letter-spacing: -9px; line-height: 1.0; margin-top: 2px;
+  }
+  .sub { font-size: 44px; font-weight: 600; margin-top: 26px; letter-spacing: -0.5px; }
+  .small { font-size: 27px; color: #a9b99a; margin-top: 22px; }
+  .url {
+    position: absolute; left: 84px; bottom: 50px; font-size: 30px; font-weight: 600; color: #cdf75a;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .star {
+    position: absolute; right: 84px; bottom: 44px; font-size: 26px; font-weight: 600; color: #0e1a0b; background: #cdf75a;
+    padding: 12px 24px; border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="slash"></div>
+  <div class="caret"></div>
+  <main>
+    <div class="lead">Move WordPress to</div>
+    <div class="brand">Markstage</div>
+    <div class="sub">The Git-based CMS where you edit the real page</div>
+    <div class="small">AI-guided &middot; step by step &middot; same URLs &amp; SEO &middot; QA on every page</div>
+  </main>
+  <div class="url">github.com/spcaeo/markstage</div>
+  <div class="star">&#9733; Star it on GitHub</div>
+</body>
+</html>

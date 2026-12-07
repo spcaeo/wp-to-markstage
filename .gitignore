@@ -15,3 +15,7 @@ inventory-output/
 *.env
 # QA reports and screenshots made while checking
 qa/reports/
+# website build output (Jekyll)
+docs/_site/
+docs/.jekyll-cache/
+docs/.sass-cache/
