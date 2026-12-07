@@ -36,6 +36,12 @@ Build the foundation of the new site in conversion/site. Pages come later.
   nothing is built in yet): a small script that lists, adds and removes redirects in one JSON file, which the
   build turns into the host's redirect rules. Mark it "temporary, until Markstage has a built-in store".
   Before you write any other site code, look in Markstage's docs for a feature that does it.
+- Tracking OFF by default. Markstage's head kit writes the tag manager and analytics into every page as soon as
+  their IDs are set in Site settings. A plain local build must never do that. Copy
+  templates/site/tools/tracking-switch.mjs and import it first in astro.config.mjs: it sets Markstage's
+  MARKSTAGE_NO_TRACKING=1 in every build unless SITE_ENV=production. Only the real deploy sets SITE_ENV=production
+  (step 10). Add `npm run test:tracking`: a plain build, then tools/check-tracking.mjs dist --expect none. Never
+  open a local build in a browser test with tracking on.
 - Markets from conversion/PROGRESS.md, built in now even if only one goes live first: Markstage `locales`
   (code, prefix, default, label, spelling, xDefault; Markstage docs/CONFIG.md "Locales and hreflang"). The
   primary market at the root (prefix ''), each extra market under its folder. One head helper for every page:
@@ -43,10 +49,15 @@ Build the foundation of the new site in conversion/site. Pages come later.
   plus x-default (the primary market), hreflang alternates in the sitemap. No redirect by visitor location. A
   country switch in the footer that links to the same page in the other market, editable in Markstage.
 - A page converter that splits the WordPress content into sections and runs one converter per section type.
-  It must stop on any section it cannot convert: no raw HTML fallback.
+  It must fail loudly: it stops on any section it cannot convert, and on any other block of the page that has text
+  or a picture and is not a section (no raw HTML fallback, no quiet skipping). The few blocks it may leave out on
+  purpose (an empty spacer, share buttons) are listed in one place, SKIP_BLOCKS in migration/config.mjs, each with
+  its reason, and the run prints what it skipped.
 - Build checks: no literal design value in a component (colour, font, size, line height, radius, shadow,
   motion), no token used that the theme does not define; every field written in the content file; no editor
-  attributes in the built site.
+  attributes in the built site. Colours follow the three layers: a raw colour (hex, rgb(), hsl()) may stand only
+  in a primitive (--p-*), a semantic colour name (--color-*) or a shadow (--shadow-*); every colour in a
+  component token (--btn-*, --card-*) is var(--color-...) or color-mix() of those.
 - A theme-swap test (tools/theme-swap-test.mjs): a loud test theme must change every page, header, footer and
   popup; the real theme must still give exactly today's look (a baseline saved before values move into tokens).
 - The QA tool (npm run qa -- <path>) that cross-checks a page against the live page (see step 07).
@@ -76,7 +87,11 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
   (`scripts/redirects.mjs`) with a comment that says what Markstage feature will replace it.
 - Adds the head helper from `templates/site/src/lib/seo/i18n.mjs` (lang, og:locale, self canonical, hreflang
   set, x-default) and the footer country switch from `templates/site/src/components/region/`.
-- Writes the converter (`migration/convert/pages.mjs`) and its helpers for HTML, media and picture sizes.
+- Switches tracking off for every build that is not the real deploy: copies `templates/site/tools/tracking-switch.mjs`
+  and `check-tracking.mjs`, imports the switch first in `astro.config.mjs`, and adds `npm run test:tracking`.
+- Writes the converter (`migration/convert/pages.mjs`) and its helpers for HTML, media and picture sizes. The page
+  splitter (`migration/lib/split.mjs`) puts every top-level block of a page in one of three lists: a section, known
+  furniture from `SKIP_BLOCKS` (with its reason), or "not recognised", which fails the run and lists the block.
 - Writes the release stamp from `templates/site/tools/stamp-release.mjs`: version from `package.json`, build number
   from `git rev-list --count HEAD` (or `MARKSTAGE_BUILD` where there is no `.git` folder), build time in your time
   zone. A counter file does not work: it lives on one machine, and when the Markstage server builds the site the
@@ -103,7 +118,9 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
    test redirect in the editor and see it written to the hook's file; then remove it.
 7. The footer's build number equals `git rev-list --count HEAD`, and does not change when you build twice
    without a commit.
-8. If you have a second market: the AI opens the home page in both markets and shows you the head tags. Each copy
+8. `npm run test:tracking` passes: the AI builds the site the plain way, with the tracking IDs set in Site
+   settings, and shows that the built pages hold no tag manager or analytics code.
+9. If you have a second market: the AI opens the home page in both markets and shows you the head tags. Each copy
    has its own `lang`, a canonical to itself, and the same hreflang list (every market plus `x-default`).
 
 ## Common problems
@@ -125,6 +142,16 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
   in Markstage's docs. If the feature is missing, write the generic proposal for Markstage first (step 03).
 - **A build number kept in a counter file.** The number goes down (back to 1) when the server builds the site.
   Use the git commit count.
+- **Tracking in a local build.** On the real move, once the tag manager was set in the head kit, one browser test
+  opened a local build and sent about 4 real visits into the live analytics. A "build without tracking" command
+  would not have helped: the tools run the plain build. Make the plain build the safe one (tracking-switch.mjs),
+  and switch tracking on only for the real deploy (step 10).
+- **A converter that skips what it does not know.** A page splitter that passes quietly over blocks it does not
+  recognise loses whole bands of a page, and only the comparison with the live page notices. The splitter must
+  list every block it did not turn into a section. Add a block to `SKIP_BLOCKS` only after looking at it.
+- **Raw colours in component tokens.** About 56 component tokens held their own hex values, so changing "border
+  grey" in the theme did not change every border. The check now fails on a raw colour anywhere but the
+  primitive, semantic and shadow tokens.
 - **Tool folders get committed.** Add `.claude/`, `.playwright-mcp/` and `test-results/` to `.gitignore` in the
   first commit. A session log can hold a password.
 

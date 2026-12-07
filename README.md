@@ -164,7 +164,8 @@ More detail: [docs/00-before-you-start.md](docs/00-before-you-start.md).
    (colours, fonts, sizes, spacing, corners, shadows, motion). A build check refuses design values inside
    components, and a theme-swap test proves the theme file really controls every page. Then a new look is a
    change to that one file and a few shared parts, not a rewrite.
-5. **Converters, not hand-typing.** Content moves from WordPress through small programs that can be re-run.
+5. **Converters, not hand-typing.** Content moves from WordPress through small programs that can be re-run, and
+   that say so out loud when they cannot place a block of a page.
 6. **Every address stays the same.** Same URLs, same redirects, same SEO data, and a sitemap that matches the old
    one, checked with zero missing pages.
 7. **Check before "done".** After every page, an automatic QA check compares it with the live page (text, links,

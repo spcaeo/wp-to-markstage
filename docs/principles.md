@@ -19,7 +19,8 @@ place they cannot reach. Shortcuts also hide: a raw HTML blob looks fine until s
 in it.
 
 **How it is enforced.**
-- The page converter stops on any section it cannot convert. There is no "keep the HTML" fallback.
+- The page converter stops on any section it cannot convert, and on any other block of the page that has text or a
+  picture. There is no "keep the HTML" fallback and no quiet skipping (principle 6).
 - `explicit.ts` stops the build when a value is missing from its file (so the editor would not see it).
 - The settings (header, footer, popups) are a page in the editor too, not a hidden file.
 - The done-check: edit and save one field in the editor, every time.
@@ -82,6 +83,9 @@ built from 13 section types, which the other page templates are planned to reuse
 - Each section type is one folder (`schema.ts` plus `Section.astro`) that registers itself. Adding a type is
   adding a folder; nothing else to edit, so nobody is tempted to work around it.
 - Variants are an enum in the schema, so the editor offers a fixed choice, not free text.
+- **Reuse by options.** A second page of the same family (another landing page) is built by adding options or
+  variants to the shared sections, set automatically by the converter from the old page's own styles, not by new
+  section types. On the real move the second landing page needed zero new section types (step 09).
 
 ## 5. Central components and one theme file of design tokens, in three layers
 
@@ -98,6 +102,13 @@ Components read only semantic and component tokens. **Components contain no lite
 font, size, line height, radius, shadow or motion time typed into a component, a layout or a page. A new look is
 a second theme file with the same names.
 
+**The colour rule inside the theme file.** The three layers only help if each colour is written once. A raw colour
+(hex, `rgb()`, `hsl()`) may stand only in a primitive (`--p-*`), a semantic colour name (`--color-*`, which may
+hold the literal value) or a shadow (`--shadow-*`). **Every colour in a component token is `var(--color-...)` or
+`color-mix()` of those.** So `--card-border: var(--color-line)`, never `--card-border: #e5e7eb`. Then changing
+"border grey" once in the theme changes every border. (On the real move about 56 component tokens held raw
+colours, and that did not work: see lessons-learned.)
+
 **Why.** It turns phase B from a rewrite into a file swap plus a few component variants. It also lets Markstage's
 "Design & Code" screen show the tokens as pickers. One literal value left in a component is one place the new look
 cannot reach.
@@ -107,6 +118,9 @@ cannot reach.
   layout or page writes its own design value instead of a token, when a component uses a token the theme does not
   define (a typo), or when a theme file is missing a token the components use. A short, written allow-list covers
   resets that are not design (for example `line-height: 1` on an icon, `border-radius: 0`).
+- **The colour rule in the theme.** The same check (rule 6) reads the theme files and fails on a hex, `rgb()`
+  or `hsl()` colour in any token not named `--p-*`, `--color-*` or `--shadow-*`. `url()` is ignored (a picture is
+  not a colour). It has an exemption list, empty by default; each entry needs a reason.
 - **The theme-swap test.** `tools/theme-swap-test.mjs` (`npm run test:theme`) builds the site twice in a
   temporary copy: once with the real theme, once with a deliberately loud test theme (every token set to an
   obviously different value). It passes only when (1) the test theme changes the look of **every page, the
@@ -127,8 +141,13 @@ pages) go through one converter per section type that you write. See step 09.
 **Why.** Typing content by hand introduces mistakes and cannot be repeated. A converter can be fixed and re-run
 for every page at once. On the real move, one converter fix gave about a hundred and forty pictures their correct sizes in one run.
 
-**How it is enforced.** `pages.mjs` stops on an unknown section, keeps a copy of what it last wrote, and refuses
-to overwrite a changed page without `--force`.
+**How it is enforced.** `pages.mjs` keeps a copy of what it last wrote, and refuses to overwrite a changed page
+without `--force`. And it **fails loudly**: the page splitter (`migration/lib/split.mjs`) puts every top-level
+block of a page in one of three lists: a section for a converter, known page furniture left out on purpose
+(`SKIP_BLOCKS` in `migration/config.mjs`, one place, each with a reason, printed on every run), or "not
+recognised", which stops the run and lists the block with its classes and first words. A converter that skips what
+it does not know loses content without telling anyone; on the real move only the comparison with the live page
+caught it.
 
 ## 7. Every address stays the same
 
@@ -220,6 +239,9 @@ often the addresses. Built in from the start, a new market is a config line and 
 - **One owner per shared thing.** One lead commits. One lead starts and restarts the local server. Each builder
   owns its own folders and its own block in the theme file.
 - **Say what was run.** Every report says per claim: ran, or inferred.
+- **Never count your own tests as visitors.** Tracking (tag manager, analytics) is off in every build unless the
+  real deploy sets `SITE_ENV=production` (`tools/tracking-switch.mjs`); a plain build must be the safe one, because
+  tools and tests run the plain build. `npm run test:tracking` proves it (steps 04 and 10).
 - **Clean up.** Every helper closes its browser and stops what it started, and says "Cleaned: ...".
 - **Secrets stay private.** Logins live only in private memory, never in the project, a report or a commit.
 

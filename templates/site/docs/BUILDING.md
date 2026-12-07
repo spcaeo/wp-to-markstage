@@ -16,7 +16,10 @@ changing the theme and the shared components only. Every rule below protects pha
    (primitives, semantic roles, component tokens; components read only the last two). No literal design value
    inside a component, layout or page: no colour, font family, font size, line height, letter spacing, weight,
    radius, shadow, motion time or easing, and no px or rem in padding, margin or gap (use a `--space-*` step;
-   0, auto, % and em are fine). Need a new value? Add a token in your area of the theme file (below
+   0, auto, % and em are fine). **Colours in the theme file:** a raw colour (hex, `rgb()`, `hsl()`) may stand only in
+   a primitive (`--p-*`), a semantic colour name (`--color-*`) or a shadow (`--shadow-*`). A component token
+   (`--btn-*`, `--card-*`, `--sec-*`) is `var(--color-...)` or `color-mix()` of those, never a raw colour, so
+   changing "border grey" once in the theme changes every border. Need a new value? Add a token in your area of the theme file (below
    your `@tokens:` anchor line), then use it. `tools/check-components.mjs` fails the build otherwise; do not add
    to its allow-list to get past it. The theme-swap test (`npm run test:theme`) must keep passing.
 3. **One component per pattern.** A section type is a folder `src/components/sections/<type>/` with `schema.ts`
@@ -35,13 +38,22 @@ changing the theme and the shared components only. Every rule below protects pha
 7. **Converters, not hand-typing.** Each section type has `migration/convert/sections/<type>.mjs` exporting
    `match(el)` and `convert(el, ctx)` (helpers in `migration/lib/html.mjs`). Content comes from the WordPress export
    (`migration/export/*.json`), never typed by hand. While building: `node migration/convert/pages.mjs / --partial
-   --force`; the final run has no `--partial`.
+   --force`; the final run has no `--partial`. **The converter fails loudly:** a block of the page that is not a
+   section and not on the `SKIP_BLOCKS` list in `migration/config.mjs` (each entry with its reason) stops the run
+   and is listed. Never add an entry to make a failure go away before you have looked at what it matches. A second
+   page of the same family should reuse the section types: add an option or variant to a shared section, set by the
+   converter from the old page's own styles, not a new type.
 8. **Look the same as today.** `npm run qa -- <path>` compares with the live site at 1440 px and 390 px, with
    fade-ins switched off, measuring section edges (more than 8 px is flagged). Keep the original spacing, sizes,
    hover and motion. Respect `prefers-reduced-motion`.
 9. **Keep every address.** Same URL, same trailing slash, same redirects, same title, description, canonical,
    robots, Open Graph and structured data. Noindex pages stay noindex and out of the sitemap.
-10. **Accessible and light.** Real headings in order (one H1 per page), alt text kept, buttons are links or buttons,
+10. **Tracking is off unless the real deploy says so.** `tools/tracking-switch.mjs` is imported first in
+   `astro.config.mjs` and sets Markstage's `MARKSTAGE_NO_TRACKING=1` in every build where `SITE_ENV` is not
+   `production`. Only the Markstage server's build environment (`commands.env`) sets `SITE_ENV=production`. Never
+   open a local build or run a browser test with tracking on: it sends real visits into the live analytics.
+   `npm run test:tracking` proves a plain build holds none.
+11. **Accessible and light.** Real headings in order (one H1 per page), alt text kept, buttons are links or buttons,
    keyboard works, small plain scripts only, `<details>` for accordions.
 
 ## Shared files

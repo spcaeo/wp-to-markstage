@@ -98,10 +98,15 @@ Do these in order. Each item is one message from you; questions wait for the ans
 4. **Central parts and one theme file.** One shared component per pattern, with named variants. Every design value
    (colours, fonts, sizes, line heights, spacing, corner radii, shadows, motion) lives in one theme file as tokens
    in three layers: primitives, semantic, component tokens. Components hold no literal design values; the build
-   check (`tools/check-components.mjs`) fails the build otherwise.
+   check (`tools/check-components.mjs`) fails the build otherwise. Inside the theme, a raw colour stands only in
+   `--p-*`, `--color-*` or `--shadow-*`; every component token takes its colour as `var(--color-...)` or
+   `color-mix()` of those. A second landing page reuses the shared sections by options or variants the converter
+   sets from the old page's styles, not by new section types.
 5. **Converters, not hand-typing.** Content comes from WordPress through code that can be re-run and never
    overwrites a page someone already edited in Markstage: articles through Markstage's WordPress importer,
-   section-built pages through one converter per section type.
+   section-built pages through one converter per section type. The converter fails loudly: every block of a page
+   is a section, known furniture listed in one place with its reason (`SKIP_BLOCKS`), or an error that lists it.
+   It never skips a block quietly.
 6. **Every address stays the same.** Same address, same trailing slash, same redirects, same SEO title,
    description, canonical, robots and structured data. Pages hidden from Google stay hidden. The new sitemap
    matches the old one.
@@ -122,7 +127,9 @@ Do these in order. Each item is one message from you; questions wait for the ans
 - **Step 04.** Switch on `head`, `frames` and `pageTypes`, `authors`, `locales` and `forms` (one form id per form,
   each with its own required fields) in `markstage.config.mjs`, and write the redirects hook (until it is built in).
   The release line's build number is the git commit count (`git rev-list --count HEAD`), never a counter file on
-  one machine.
+  one machine. Tracking (tag manager, analytics) is off in every build unless the real deploy sets
+  `SITE_ENV=production` (`templates/site/tools/tracking-switch.mjs`); never open a local build with tracking on,
+  it sends real visits into the live analytics. Step 10 sets the switch on the server and checks the live tag.
 - **Any time.** Before you write site code for a job, look in Markstage's docs and say which doc you read. If a
   feature is missing, write the generic proposal for Markstage (what it does, why any site needs it, where it would
   live, how big) and open an issue on Markstage's GitHub before the code. Ask the person before you open the

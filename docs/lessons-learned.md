@@ -207,6 +207,49 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
 - **The rule.** Give the AI a temporary admin account. Keep the login in private memory only, never in the
   project. Change or delete the account when the move is done.
 
+## Tracking, converters and colours (found later on the same move)
+
+### 20. A browser test sent real visits into the live analytics
+
+- **What happened.** Once the site's tracking (the tag manager) was set in Markstage's head kit, a browser test
+  opened a local build of the site. The page carried the real tracking tag, so about 4 real visits went into the
+  live analytics. The first idea, a command that builds "without tracking", was not safe: the tools and tests run
+  the plain build, not the special one.
+- **What it cost.** About 4 visits in the live analytics that were never visitors. They cannot be taken back out.
+  Browser tests run all day, so it would have grown with every run.
+- **The rule now.** Tracking is **off by default** and on only when the real deploy says so. Opt-in, not opt-out.
+  `templates/site/tools/tracking-switch.mjs` is imported first in `astro.config.mjs`. It sets Markstage's
+  `MARKSTAGE_NO_TRACKING=1` in every build unless `SITE_ENV=production`, and only the Markstage server's build
+  environment (`commands.env`) sets that. A test (`npm run test:tracking`) builds the plain way and fails when the
+  built pages hold any tracking (`tools/check-tracking.mjs`). Step 04 sets it up; step 10 sets the production
+  switch on the server and checks that the live page has the tag.
+
+### 21. A converter that silently dropped blocks
+
+- **What happened.** The page splitter walked into every wrapper and skipped any block it did not recognise,
+  without saying so. A page could come out with a whole band missing and the converter still said "done". Only the
+  QA check, which compares the new page with the live one, showed the missing sections.
+- **What it cost.** Nothing reached the live site, because the QA check caught it. But the converter's "done"
+  could not be trusted, and a page that skipped the QA check would have lost a band for good.
+- **The rule now.** Converters fail loudly. Every top-level block of a page is a section, known furniture, or an
+  error. The furniture (an empty spacer, share buttons) is listed in one place, `SKIP_BLOCKS` in
+  `migration/config.mjs`, each with a reason, and the run prints what it left out. Anything else with text or a
+  picture stops the run and is listed with its classes and first words (`migration/lib/split.mjs`, with a test).
+  Steps 05 and 09.
+
+### 22. Raw colours inside component tokens
+
+- **What happened.** The theme had three layers, and the build check kept raw colours out of components. But the
+  component tokens in the theme file (`--card-border`, `--footer-line` and so on) held their own raw colours, about
+  56 of them. Changing "border grey" in the theme changed some borders and not others, and a second theme would
+  have had to repeat every value.
+- **What it cost.** About 56 tokens to move into the semantic layer, and a theme that did not yet give the
+  one-place change it promised. A restyle (phase B) would have missed those colours.
+- **The rule now.** Every colour in a component token is `var(--color-...)` or `color-mix()` of those. Raw colours
+  stand only in primitives (`--p-*`), semantic colour names (`--color-*`) and shadows (`--shadow-*`).
+  `templates/site/tools/check-components.mjs` (rule 6) fails the build on a raw colour anywhere else in a theme
+  file; `url()` is ignored, and an exemption list exists but is empty by default. Principle 5, steps 06, 08 and 11.
+
 ---
 
 Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.
