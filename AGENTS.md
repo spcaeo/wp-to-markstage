@@ -114,7 +114,7 @@ English for Canada, `en-CA`); where they should live. Explain the three choices 
 the first: keep every existing URL at the root for the primary market and put each extra market in a folder.
 Moving today's site to `/en-us/` would put a redirect on every page and every backlink and risks rankings; a
 separate domain per country is a second site to run. The person decides. Write the answers into
-`conversion/PROGRESS.md`. See `docs/principles.md`, rule 9.
+`conversion/PROGRESS.md`. See `docs/principles.md`, rule 10.
 
 ## Pacing (step 05 and step 09)
 

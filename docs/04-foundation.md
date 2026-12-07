@@ -29,6 +29,13 @@ Build the foundation of the new site in conversion/site. Pages come later.
   Shared field shapes (image, link, button, rich text, section head). Named variants for real layout
   differences.
 - Collections for pages, menus and site settings.
+- Markstage's own features first (principle 2, and "Markstage features to switch on first" in step 03). Switch
+  them on in markstage.config.mjs now, before any page: `head` (tracking codes, llms.txt, a Markdown copy of
+  every page), `frames` and `pageTypes` (with frameOf() in the base layout), `authors`, and `forms` with one
+  form id per form, each with its own required fields. Write the redirects hook (the Redirects screen needs it;
+  nothing is built in yet): a small script that lists, adds and removes redirects in one JSON file, which the
+  build turns into the host's redirect rules. Mark it "temporary, until Markstage has a built-in store".
+  Before you write any other site code, look in Markstage's docs for a feature that does it.
 - Markets from conversion/PROGRESS.md, built in now even if only one goes live first: Markstage `locales`
   (code, prefix, default, label, spelling, xDefault; Markstage docs/CONFIG.md "Locales and hreflang"). The
   primary market at the root (prefix ''), each extra market under its folder. One head helper for every page:
@@ -47,7 +54,8 @@ Build the foundation of the new site in conversion/site. Pages come later.
   conversion/site/package.json, which checks the dev port and the preview port (dev + 2) are still free and
   writes them into the dev and preview scripts with --host 127.0.0.1. If they are taken, it picks new ones:
   update conversion/PROGRESS.md.
-- The release line in the footer: version, build number, build time.
+- The release line in the footer: version, build number, build time. The build number is the number of git
+  commits (`git rev-list --count HEAD`), not a counter file kept on one machine.
 - docs/BUILDING.md: the rules every builder follows.
 Use the templates in <path-to-this-guide>/templates as a starting point. Commit when the build passes.
 ```
@@ -62,9 +70,17 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
   folder by itself), `SectionRenderer.astro` (draws a page's sections in order).
 - Writes `markstage.config.mjs`: pages, menus and settings collections, the media folder, the editor's CSS, and
   the `locales` list with `xDefault`.
+- Switches on Markstage's features in `markstage.config.mjs`: `head` (and its settings file), `frames` and
+  `pageTypes` (a type per kind of page, found in the inventory), `authors`, `forms` (one id per form) and the
+  Redirects screen. Adds `frameOf()` from `@markstage/astro/pages` to the base layout. Writes the redirects hook
+  (`scripts/redirects.mjs`) with a comment that says what Markstage feature will replace it.
 - Adds the head helper from `templates/site/src/lib/seo/i18n.mjs` (lang, og:locale, self canonical, hreflang
   set, x-default) and the footer country switch from `templates/site/src/components/region/`.
 - Writes the converter (`migration/convert/pages.mjs`) and its helpers for HTML, media and picture sizes.
+- Writes the release stamp from `templates/site/tools/stamp-release.mjs`: version from `package.json`, build number
+  from `git rev-list --count HEAD` (or `MARKSTAGE_BUILD` where there is no `.git` folder), build time in your time
+  zone. A counter file does not work: it lives on one machine, and when the Markstage server builds the site the
+  number would start again at 1 and go down.
 - Writes the checks into `npm run build`, so they cannot be skipped. Adds `npm run qa` and
   `npm run test:theme`.
 - Runs `node templates/tools/pick-port.mjs --port <dev-port> --write conversion/site/package.json`. It checks the
@@ -83,7 +99,11 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
 3. It opens `http://127.0.0.1:<dev-port>/markstage/` and the editor lists Pages, Menus and Site settings.
 4. `git log` shows a commit named something like "Foundation".
 5. `package.json` has your two ports, both with `--host 127.0.0.1`, and none of them is 3000, 4321, 5173 or 8080.
-6. If you have a second market: the AI opens the home page in both markets and shows you the head tags. Each copy
+6. The editor lists Redirects, Authors and the Page box on a page (these features are switched on). Add a
+   test redirect in the editor and see it written to the hook's file; then remove it.
+7. The footer's build number equals `git rev-list --count HEAD`, and does not change when you build twice
+   without a commit.
+8. If you have a second market: the AI opens the home page in both markets and shows you the head tags. Each copy
    has its own `lang`, a canonical to itself, and the same hreflang list (every market plus `x-default`).
 
 ## Common problems
@@ -100,6 +120,11 @@ Use the templates in <path-to-this-guide>/templates as a starting point. Commit 
   ports from there; never a common port.
 - **Versions "latest".** Pin every package to an exact version (for example `"astro": "7.4.4"`), so the site
   builds the same next month.
+- **Hand-building what Markstage already has.** On the real move an audit after the first pages found five
+  features that needed only settings, and three forms sharing one form id. Before each piece of site code, look
+  in Markstage's docs. If the feature is missing, write the generic proposal for Markstage first (step 03).
+- **A build number kept in a counter file.** The number goes down (back to 1) when the server builds the site.
+  Use the git commit count.
 - **Tool folders get committed.** Add `.claude/`, `.playwright-mcp/` and `test-results/` to `.gitignore` in the
   first commit. A session log can hold a password.
 

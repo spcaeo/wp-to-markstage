@@ -1,11 +1,11 @@
 ---
 title: "Principles"
-description: "The nine rules behind the WordPress to Markstage guide, why each one exists, and how a tool enforces it."
+description: "The ten rules behind the WordPress to Markstage guide, why each one exists, and how a tool enforces it."
 ---
 
 # Principles
 
-Nine rules shaped every step of the real move. Each one is here with why it exists and how a tool enforces it.
+Ten rules shaped every step of the real move. Each one is here with why it exists and how a tool enforces it.
 A rule that only lives in a note gets forgotten; a rule in the build cannot be skipped.
 
 ## 1. Everything goes through Markstage. No shortcuts.
@@ -24,7 +24,40 @@ in it.
 - The settings (header, footer, popups) are a page in the editor too, not a hidden file.
 - The done-check: edit and save one field in the editor, every time.
 
-## 2. Two phases: same look first, new look second
+## 2. Markstage's features first
+
+**The rule.** Before you write any site code, check whether Markstage already does the job. A WordPress site is
+built with WordPress's own features (menus, users, redirects, a media library), not with raw PHP (the language
+WordPress is written in) for each of them. In the same way, a Markstage site is built with **Markstage's own
+features**. Astro (the tool that builds the pages) is the engine underneath, like PHP under WordPress. You use
+the engine for what is yours: the design and the sections. You do not use it to re-make what Markstage ships.
+
+When a feature is **missing**, do not quietly hand-build it for this one site. Write it up first as a **generic
+improvement for Markstage**: what it does, why any site needs it, where it would go, roughly how big. Open an
+issue for it on [Markstage's GitHub](https://github.com/spcaeo/markstage/issues). Then, and only then, add the
+smallest stop-gap to the site, marked as temporary, with a note of what it will be replaced by.
+
+**Why.** On the real move (a healthcare software company's site) a read-only audit was done after the foundation
+and the home page were built. It found five Markstage features that needed only a few lines of settings and had
+not been switched on (the head kit, page types and frames, authors, topics, the Redirects screen). It found that
+three different forms all posted to one form id, so the server could only check what the three had in common (Markstage
+already lets each form have its own id and its own required fields). It found that the old site looked up the
+visitor's city from the browser, with a key visible in the page, while Markstage's server already does that lookup
+with no key. And the plan was for one more hand-written converter for the articles, when Markstage's own WordPress
+importer fitted the job. Custom code on a site is code that only that site's team can maintain, that
+does not get better when Markstage does, and that the next site has to write again. A missing feature written
+up once helps every site.
+
+**How it is enforced.**
+- Step 03 ends with a checklist, "Markstage features to switch on first", and a list of what Markstage does not do
+  yet, each with today's workaround.
+- The wizard looks in Markstage's docs for a feature before it writes site code, and says which doc it read.
+- A stop-gap in the site carries a comment: what it stands in for, and the Markstage issue it waits on.
+- The rule is not "never write code". The design, the sections and the converters for your own page builder's
+  blocks are yours. The rule is: do not build what Markstage already has, and do not build a missing generic
+  feature only for this site.
+
+## 3. Two phases: same look first, new look second
 
 **The rule.** Phase A rebuilds the site so it looks and behaves exactly as today. Phase B changes the look, only
 after phase A is checked.
@@ -35,7 +68,7 @@ only.
 
 **How it is enforced.** Side-by-side measurement with the live site at 1440 and 390 pixels (step 07).
 
-## 3. Reuse: one component per pattern
+## 4. Reuse: one component per pattern
 
 **The rule.** One section type per pattern on the site, with **named variants** (a short fixed list, like
 `image-top | image-side | icon-list`) for real layout differences. Shared parts for the things every section has
@@ -50,7 +83,7 @@ built from 13 section types, which the other page templates are planned to reuse
   adding a folder; nothing else to edit, so nobody is tempted to work around it.
 - Variants are an enum in the schema, so the editor offers a fixed choice, not free text.
 
-## 4. Central components and one theme file of design tokens, in three layers
+## 5. Central components and one theme file of design tokens, in three layers
 
 **The rule.** Every design value (colours, fonts, font sizes, line heights, letter spacing, spacing, corner radii,
 shadows, motion times and easing) lives in one theme file, as named "tokens", in three layers:
@@ -84,10 +117,12 @@ cannot reach.
   The theme-swap test catches spacing that does not follow the theme.
 - **A checked step before phase B.** Both must pass before any restyle starts (step 08 and step 11).
 
-## 5. Converters, not hand-typing
+## 6. Converters, not hand-typing
 
-**The rule.** Content moves from WordPress through code: one converter per section type, re-runnable, that never
-overwrites a page someone already edited in Markstage.
+**The rule.** Content moves from WordPress through code, never by hand, and the code can be run again without
+overwriting a page someone already edited in Markstage. Split the pages by kind first: **articles** (flowing text,
+like blog posts) go through Markstage's own WordPress importer; **section-built pages** (the home page, landing
+pages) go through one converter per section type that you write. See step 09.
 
 **Why.** Typing content by hand introduces mistakes and cannot be repeated. A converter can be fixed and re-run
 for every page at once. On the real move, one converter fix gave about a hundred and forty pictures their correct sizes in one run.
@@ -95,7 +130,7 @@ for every page at once. On the real move, one converter fix gave about a hundred
 **How it is enforced.** `pages.mjs` stops on an unknown section, keeps a copy of what it last wrote, and refuses
 to overwrite a changed page without `--force`.
 
-## 6. Every address stays the same
+## 7. Every address stays the same
 
 **The rule.** Every page keeps its exact address, with the same trailing slash (`/about/` stays `/about/`, never
 `/about`). Every redirect carries over. Every page keeps its SEO title, description, canonical, robots setting and
@@ -111,7 +146,7 @@ search results and breaks old links. A page that was hidden on purpose must not 
   step 10): every URL in the old sitemap and the inventory, requested from the built site. **Zero missing, zero 404s** (a 404 is the "page not found" answer). Every redirect answers with the
   same target as before. The new sitemap lists the same URLs as the old one.
 
-## 7. Small first, then in batches
+## 8. Small first, then in batches
 
 **The rule.** Convert the first 4 to 5 pages one at a time: the home page first, then one page of each main
 template. Each one is checked in the Markstage editor and against the live site before the next starts. Only then
@@ -123,7 +158,7 @@ mistake found on page one is fixed once, cheaply. The same mistake found after a
 **How it is enforced.** The wizard asks how many pages to convert, recommends this order, and records each page's
 status in the progress file.
 
-## 8. No page is done until its QA check passes
+## 9. No page is done until its QA check passes
 
 **The rule.** After every page, an automatic cross-check compares the new page with the live page: all visible
 text, headings, links, pictures, SEO tags, header and footer, layout at desktop and phone width, accessibility,
@@ -135,7 +170,7 @@ heading too many. A machine check reads every part of every page the same way, e
 **How it is enforced.** `npm run qa -- <path>` writes a report per page into `qa/reports/` and exits with an
 error when the page fails. The wizard shows the report in simple words. See step 07.
 
-## 9. Countries and languages from day one (international SEO)
+## 10. Countries and languages from day one (international SEO)
 
 **The rule.** Decide in step 03 which country and language today's content is written for (the **primary
 market**, for example English for the USA, written `en-US`), and which other markets you want now or later (for
