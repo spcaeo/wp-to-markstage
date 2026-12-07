@@ -1,6 +1,6 @@
 # Principles
 
-Five rules shaped every step of the real move. Each one is here with why it exists and how a tool enforces it.
+Nine rules shaped every step of the real move. Each one is here with why it exists and how a tool enforces it.
 A rule that only lives in a note gets forgotten; a rule in the build cannot be skipped.
 
 ## 1. Everything goes through Markstage. No shortcuts.
@@ -36,8 +36,8 @@ only.
 `image-top | image-side | icon-list`) for real layout differences. Shared parts for the things every section has
 (the band, the heading, buttons, pictures). Never a one-off copy of a section.
 
-**Why.** A restyle changes each pattern once. The reference site studied on the real move had 116 one-off
-components out of 141; restyling it would mean 116 edits. On the real move the home page's 17 sections were
+**Why.** A restyle changes each pattern once. The reference site studied on the real move had more than a
+hundred one-off components; restyling it would mean more than a hundred edits. On the real move the home page's 17 sections were
 built from 13 section types, which the other page templates are planned to reuse.
 
 **How it is enforced.**
@@ -45,10 +45,10 @@ built from 13 section types, which the other page templates are planned to reuse
   adding a folder; nothing else to edit, so nobody is tempted to work around it.
 - Variants are an enum in the schema, so the editor offers a fixed choice, not free text.
 
-## 4. Design tokens in one theme file, in three layers
+## 4. Central components and one theme file of design tokens, in three layers
 
-**The rule.** Every colour, font, size, radius, shadow, spacing and motion value lives in one theme file, in
-three layers:
+**The rule.** Every design value (colours, fonts, font sizes, line heights, letter spacing, spacing, corner radii,
+shadows, motion times and easing) lives in one theme file, as named "tokens", in three layers:
 
 | Layer | Example | Who uses it |
 |---|---|---|
@@ -56,13 +56,28 @@ three layers:
 | **Semantic roles**: what a value is for | `--color-brand: var(--p-blue-600)` | components |
 | **Component tokens**: one part's settings | `--btn-radius`, `--card-border`, `--sec-pad-y` | that component |
 
-Components read only semantic and component tokens. A new look is a second theme file with the same names.
+Components read only semantic and component tokens. **Components contain no literal design values**: no colour,
+font, size, line height, radius, shadow or motion time typed into a component, a layout or a page. A new look is
+a second theme file with the same names.
 
 **Why.** It turns phase B from a rewrite into a file swap plus a few component variants. It also lets Markstage's
-"Design & Code" screen show the tokens as pickers.
+"Design & Code" screen show the tokens as pickers. One literal value left in a component is one place the new look
+cannot reach.
 
-**How it is enforced.** `check-components.mjs` fails the build when a component or layout writes its own colour
-(hex, `rgb()`, `hsl()`).
+**How it is enforced.**
+- **The build check.** `tools/check-components.mjs` runs inside `npm run build` and fails it when a component,
+  layout or page writes its own design value instead of a token, when a component uses a token the theme does not
+  define (a typo), or when a theme file is missing a token the components use. A short, written allow-list covers
+  resets that are not design (for example `line-height: 1` on an icon, `border-radius: 0`).
+- **The theme-swap test.** `tools/theme-swap-test.mjs` (`npm run test:theme`) builds the site twice in a
+  temporary copy: once with the real theme, once with a deliberately loud test theme (every token set to an
+  obviously different value). It passes only when (1) the test theme changes the look of **every page, the
+  header, the footer and every popup**, so nothing is hard-wired, and (2) the real theme still gives exactly
+  today's look: element by element the same as a baseline saved before the values were moved into tokens, with
+  the real files untouched.
+- Spacing (padding, margins, gaps) is not refused by the build check, because some of it is layout structure.
+  The theme-swap test catches spacing that does not follow the theme.
+- **A checked step before phase B.** Both must pass before any restyle starts (step 08 and step 11).
 
 ## 5. Converters, not hand-typing
 
@@ -70,10 +85,95 @@ Components read only semantic and component tokens. A new look is a second theme
 overwrites a page someone already edited in Markstage.
 
 **Why.** Typing content by hand introduces mistakes and cannot be repeated. A converter can be fixed and re-run
-for all 150 pages at once. On the real move, one converter fix gave 141 pictures their correct sizes in one run.
+for every page at once. On the real move, one converter fix gave about a hundred and forty pictures their correct sizes in one run.
 
 **How it is enforced.** `pages.mjs` stops on an unknown section, keeps a copy of what it last wrote, and refuses
 to overwrite a changed page without `--force`.
+
+## 6. Every address stays the same
+
+**The rule.** Every page keeps its exact address, with the same trailing slash (`/about/` stays `/about/`, never
+`/about`). Every redirect carries over. Every page keeps its SEO title, description, canonical, robots setting and
+structured data. Pages hidden from Google (noindex) stay hidden. At the end, the new sitemap matches the old one.
+
+**Why.** Google, other sites and your own emails link to today's addresses. A changed address loses its place in
+search results and breaks old links. A page that was hidden on purpose must not appear in Google by accident.
+
+**How it is enforced.**
+- The inventory (step 02) saves every URL, redirect and SEO field, and counts the pages by type.
+- The QA check (step 07) compares each page's head tags with the live page.
+- The final address check (`tools/check-sitemap.mjs`, from `templates/tools/check-sitemap.mjs`; step 09 and
+  step 10): every URL in the old sitemap and the inventory, requested from the built site. **Zero missing, zero 404s** (a 404 is the "page not found" answer). Every redirect answers with the
+  same target as before. The new sitemap lists the same URLs as the old one.
+
+## 7. Small first, then in batches
+
+**The rule.** Convert the first 4 to 5 pages one at a time: the home page first, then one page of each main
+template. Each one is checked in the Markstage editor and against the live site before the next starts. Only then
+convert the rest in batches, template by template, reusing the same section components and converters.
+
+**Why.** The first pages build the shared parts (sections, converters, the theme). Later pages reuse them. A
+mistake found on page one is fixed once, cheaply. The same mistake found after a hundred pages is a hundred fixes.
+
+**How it is enforced.** The wizard asks how many pages to convert, recommends this order, and records each page's
+status in the progress file.
+
+## 8. No page is done until its QA check passes
+
+**The rule.** After every page, an automatic cross-check compares the new page with the live page: all visible
+text, headings, links, pictures, SEO tags, header and footer, layout at desktop and phone width, accessibility,
+console errors and whether every visible word is editable in Markstage. The page is done only when it passes.
+
+**Why.** "It looks right to me" misses a missing paragraph inside a closed accordion, a lost canonical tag or one
+heading too many. A machine check reads every part of every page the same way, every time.
+
+**How it is enforced.** `npm run qa -- <path>` writes a report per page into `qa/reports/` and exits with an
+error when the page fails. The wizard shows the report in simple words. See step 07.
+
+## 9. Countries and languages from day one (international SEO)
+
+**The rule.** Decide in step 03 which country and language today's content is written for (the **primary
+market**, for example English for the USA, written `en-US`), and which other markets you want now or later (for
+example English for Canada, `en-CA`). Build the foundation for markets even if only one goes live first.
+
+**The recommended layout.** Keep every existing URL exactly where it is, at the root, for the primary market. Add
+each extra market under its own folder, for example `/en-ca/`. Do not move today's site to `/en-us/`: that would
+force a redirect on every page and every link other sites have to you, and risks your place in Google.
+
+| Choice | What it means | Trade-off |
+|---|---|---|
+| **Root + folders (recommended)** | `/about/` stays; Canada gets `/en-ca/about/` | No old address moves. One site, one editor |
+| Every market in a folder | `/en-us/about/`, `/en-ca/about/`, with redirects from every old address | A redirect on every page and backlink; rankings may dip for a while |
+| A separate domain per country | `example.ca/about/` | Strong local signal, but a second site to run and to build authority for |
+
+The wizard shows these choices; you decide.
+
+**What every copy of a page gets** (each market's version of a page is a "copy"):
+- `<html lang>` set to that market (`en-US`, `en-CA`), and `og:locale` (`en_US`, `en_CA`).
+- A **canonical that points at itself**. Never point the Canada page's canonical at the US page: that tells Google
+  to ignore the Canada page.
+- The **same hreflang set** on every copy: one link per market, including itself, plus `x-default` pointing at the
+  primary market. (hreflang is a tag that tells Google "this page also exists for these countries, here".)
+- The hreflang alternates in the sitemap as well.
+- **No automatic redirect by the visitor's location.** Google crawls mostly from one country, so it would never
+  see the other copies. Offer a **country switch in the footer** instead, linking to the same page in the other
+  market.
+
+**Content.** The same text in every market at first is fine when the hreflang is right. Later each market can get
+its own spelling (Markstage's `spelling` module, for example "colour" for Canada), prices, phone numbers, office
+order and local structured data.
+
+**Why.** Adding a market later to a site built without it means touching every page's head, the sitemap and
+often the addresses. Built in from the start, a new market is a config line and a footer link.
+
+**How it is enforced.**
+- Markstage's `locales` setting (prefix, default, label, spelling, `xDefault`; see Markstage's
+  `docs/CONFIG.md`, "Locales and hreflang") and one head helper (`templates/site/src/lib/seo/i18n.mjs`) make the
+  tags the same way on every page.
+- The QA check (step 07) verifies, per page: `html lang`, the self canonical, the full hreflang set both ways
+  (each copy lists all copies and itself), `x-default`, and that every copy answers 200.
+- The address check (`templates/tools/check-sitemap.mjs`, step 10) checks the hreflang set in the sitemap for
+  every market's copy of every page.
 
 ## And for the people (and AIs) doing the work
 

@@ -39,6 +39,8 @@ Test: edit one field in each part, save, and check the file changed only in that
 2. Click the footer heading, change a word, Save.
 3. Ask the AI for `git diff` of the settings file. Only that word changed.
 4. Open the home page in a normal browser tab: the footer shows your word. Ask the AI to undo it.
+5. The AI runs the QA check (step 07). Its header, footer and menus part passes: every menu item, footer link
+   and legal link from the live site is there.
 
 ## Common problems
 

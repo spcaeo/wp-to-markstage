@@ -1,7 +1,7 @@
 # Lessons learned
 
 Every lesson below happened on the real move (one day, December 2026: a healthcare software company's site,
-about 150 pages, moved by an AI lead with several AI builders working side by side). Each one says what
+about a hundred and fifty pages, moved by an AI lead with several AI builders working side by side). Each one says what
 happened, what it cost, and the rule now. Where a tool can enforce the rule, the tool is named.
 
 ## Building with several AI builders at once
@@ -79,7 +79,7 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
   loaded, and the whole home page measured about 1,000 pixels shorter than live.
 - **What it cost.** A full measuring round to find the cause.
 - **The rule.** The converter reads each picture's real size from the downloaded file and writes it into the
-  content (`templates/site/migration/lib/sizes.mjs`). On the real move this gave 141 pictures their sizes in one
+  content (`templates/site/migration/lib/sizes.mjs`). On the real move this gave about a hundred and forty pictures their sizes in one
   run, and the gap closed.
 
 ### 9. The fade-in trap when measuring
@@ -112,15 +112,15 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
 
 ### 12. Content that is not in WordPress at all
 
-- **What happened.** The Testimonials type in WordPress was empty, but the testimonials page showed about 930
-  words of reviews. They were typed into the old front-end code.
+- **What happened.** The Testimonials type in WordPress was empty, but the testimonials page showed a full page
+  of reviews. They were typed into the old front-end code.
 - **What it cost.** A separate trace during research.
 - **The rule.** The inventory compares what WordPress has with what the live pages show. Plan a source for every
   gap.
 
 ### 13. Only copy the media that is used
 
-- **What happened.** The media library had 10,075 files (526 MB). Live pages used 664.
+- **What happened.** The media library had about ten thousand files (about half a gigabyte). Live pages used only a few hundred.
 - **The rule.** The converter downloads only the pictures a converted page uses, under the same folder names as
   WordPress, and never downloads a file twice.
 
@@ -154,7 +154,17 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
   it, and keep keys on the server.
 - **The reference site for the new look was a weak code base.** Copy its tokens, not its components.
 
-### 17. A login shared in chat stays in the chat history
+### 17. Markets are a day-one decision
+
+- **What happened.** A second market (English for another country) was raised only after the foundation and the
+  home page were built.
+- **What it cost.** The foundation, the head tags of every page, the sitemap and the QA check all have to be
+  extended for it. Cheap now with one page; it would have been expensive after every page.
+- **The rule.** Ask about markets in step 03. Keep today's URLs at the root for the primary market, put extra
+  markets in folders, and build `locales`, hreflang, self canonicals and the country switch into the foundation
+  even if only one market goes live first.
+
+### 18. A login shared in chat stays in the chat history
 
 - **What happened.** The WordPress password was pasted into the chat to give access.
 - **The rule.** Give the AI a temporary admin account. Keep the login in private memory only, never in the

@@ -38,14 +38,30 @@ Do a full rehearsal on a test address first, and tell me what you checked before
   server must list the site hosts, trust the proxy, and pass that path through.
 - Sets up the push to your git remote, so writers' changes are not only on the server.
 - Runs a rehearsal: publish a change, see it live on the test address, roll it back.
-- Before the switch: checks every old URL from the inventory against the new site (page or redirect), and the
-  release line in the footer against the release on disk.
+- Before the switch: runs the final checks below, and checks the release line in the footer against the release
+  on disk.
+
+## The final checks, on the built site
+
+Run against the built site on the preview server (`npm run build`, then `npm run preview`, on your
+`<preview-port>`, listening on `127.0.0.1` only), not the dev server:
+
+1. **The sitemap check** (`tools/check-sitemap.mjs`, from `templates/tools/check-sitemap.mjs`). Take the old
+   sitemap's URL list (saved in step 02) and the new site's sitemap. Request every old URL from the built site.
+   **Zero missing, zero 404s**: each one opens a page, or redirects to the same target as before with the same
+   code. The new sitemap lists the same URLs as the old one (same addresses, same trailing slash), and no noindex
+   page is in it. With more than one market, every extra market's copy of every page is there too, and each
+   sitemap entry lists the full hreflang set.
+2. **The QA check on every page** against the live site (step 07), now on the built site.
+3. **Speed.** Lighthouse (Google's page speed check) on the home page and one page of each template, on the built
+   site. Compare with the live site; the new site should be as fast or faster.
 
 ## How you check it worked
 
 - You log in at `cms.<your-domain>`, change a word, publish, and see it on the test address within a few minutes.
 - A test message sent through each form arrives in the Inbox and by email.
-- The old-URL check shows 0 lost addresses.
+- The sitemap check shows 0 missing addresses and 0 pages "not found" (404).
+- The QA check passes on every page on the built site.
 - The footer shows the new release line (for example `v1.0.0 · build 42 · <date and time>`).
 
 ## Things to plan for (found on the real move)
@@ -59,8 +75,16 @@ Do a full rehearsal on a test address first, and tell me what you checked before
 - **No thank-you email to visitors** unless you turn it on, and no email at all unless the server's mail
   settings are set.
 - **Paid fonts.** Check the font licence covers the new address. Keep a fallback font sized to match.
+- **No redirect by the visitor's country.** It is tempting to send Canadian visitors to `/en-ca/` automatically.
+  Do not: Google crawls mostly from one country and would never see the other copies. The footer's country switch
+  lets people choose.
+- **Tell Google about the markets.** After the switch, submit the new sitemap in Google Search Console and watch
+  its international targeting report for hreflang errors.
 - **Tracking scripts.** List them from the look audit (tag manager, analytics) and add them on purpose.
 - **Pictures in git.** Markstage keeps media in the repo. Use modern formats (WebP) and copy only used files.
 - **Markstage is pre-release (version 0.x).** Pin the version and test every upgrade on a copy first.
+
+**Recommended order:** go live with today's look first, then restyle (step 11). One change at a time: if something
+breaks, you know which change did it. The wizard still asks you (you may prefer to restyle first).
 
 Next: [Step 11. The new look](11-new-look.md)

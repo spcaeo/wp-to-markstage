@@ -6,7 +6,8 @@
 
 1. Give the AI the WordPress login page, the temporary username and password, and the live site address.
 2. Ask it to **only look**, change nothing, and close the browser when it is done.
-3. Ask it to keep the login in its **private memory only** (never in the project, a report or a commit).
+3. Ask it to keep the login in its **private memory only**, or in `conversion/.env`, a file git ignores. Never in
+   the project, the progress file, a report or a commit.
 
 ## What you give the AI
 
@@ -23,8 +24,9 @@ the main plugins (SEO, forms, page builder). Close the browser when you are done
 Then, once it confirms:
 
 ```
-Save that login to your private memory for this project, because you will need it again. Never write it into
-the project folder, a report, a commit or a message to another agent. Just save and say ok.
+Save that login to your private memory for this project, or to conversion/.env after checking that git ignores
+that file, because you will need it again. Never write it into the project folder, conversion/PROGRESS.md, a
+report, a commit or a message to another agent. Just save and say ok.
 ```
 
 ## What the AI does
@@ -32,7 +34,8 @@ the project folder, a report, a commit or a message to another agent. Just save 
 - Opens the login page in a browser, logs in, and reads the dashboard: version, menus, plugins, content types.
 - Reports what it found in a short table. Changes nothing.
 - Closes the browser and deletes the page snapshots the browser tool saved in the folder.
-- Saves the login to its private memory (outside the project).
+- Saves the login to its private memory (outside the project) or to `conversion/.env` (ignored by git).
+- Writes the live site address and "access confirmed" into `conversion/PROGRESS.md`, without the login.
 
 ## How you check it worked
 

@@ -1,14 +1,16 @@
 # Step 03. Study and plan
 
 **Goal:** before building, know three things: what Markstage can and cannot do, exactly how the site looks
-today, and how WordPress stores its content. Then agree the plan.
+today, and how WordPress stores its content. Decide the markets (countries and languages). Then agree the plan.
 
 ## What you do
 
 1. State the plan in your own words (the prompt below has it). The AI saves it to memory.
 2. Wait for three short research reports. You do not need to read every line; read the "short answer" at the
    top of each and the list of gaps.
-3. Say yes to the plan, or change it.
+3. Answer three questions about **markets** (below). A market is a country and language pair, like `en-US`
+   (English for the USA).
+4. Say yes to the plan, or change it.
 
 ## What you give the AI
 
@@ -35,6 +37,31 @@ Each report must say what was run and what was only inferred.
 
 If you have more than one research task, the AI can run them side by side as separate helpers ("agents").
 
+For the markets (the wizard asks these one at a time):
+
+```
+Markets: my current content is written for <English for the USA, en-US> (the primary market).
+Other markets now or later: <English for Canada, en-CA, later> (or "none for now").
+Keep every existing URL at the root for the primary market and put each extra market in its own folder
+(/en-ca/), unless you see a strong reason not to; show me the other choices with their trade-offs first.
+Build the foundation for markets now, even if only the primary market goes live first. Save this to the plan.
+```
+
+## Markets: why decide now
+
+Adding a second country later to a site that was not built for it means touching every page's head tags, the
+sitemap and often the addresses. Decided now, it costs a few lines in the foundation. The choices:
+
+| Choice | Example | Trade-off |
+|---|---|---|
+| **Root + folders (recommended)** | `/about/` stays; Canada at `/en-ca/about/` | No old address moves, no redirects, one site and one editor |
+| Every market in a folder | `/en-us/about/` and `/en-ca/about/` | Every old address and every link from other sites needs a redirect; rankings may dip for a while |
+| A separate domain per country | `example.ca/about/` | Strong local signal, but a second site to run and to build up |
+
+You decide; the wizard recommends the first. Same text in every market at first is fine; later each market can
+get its own spelling, prices, phone numbers and local details. See principle 9 in
+[principles.md](principles.md).
+
 ## What the AI does
 
 - **Markstage report.** Reads the Markstage docs and code. On the real move, the key findings were:
@@ -46,8 +73,8 @@ If you have more than one research task, the AI can run them side by side as sep
     their own converter, written for your site.
   - It has a "Design & Code" feature that shows the theme file as colour, font and size pickers in the editor.
     Promising for phase B, but test it before you rely on it.
-- **Look audit.** Groups every URL into templates (here: 153 URLs into 20 templates, about 12 real layouts),
-  lists the components (46 here), and measures the design tokens: brand colours, fonts, container width,
+- **Look audit.** Groups every URL into templates (here: about a hundred and fifty URLs into about twenty templates, about a dozen real layouts),
+  lists the components (several dozen here), and measures the design tokens: brand colours, fonts, container width,
   breakpoints. Saves screenshots and the original CSS for later comparison.
 - **Content model.** Finds that the main content is block HTML (Gutenberg) with section classes, lists the
   custom fields, and traces content that lives outside WordPress.
@@ -57,11 +84,12 @@ If you have more than one research task, the AI can run them side by side as sep
 - Each report starts with a short answer and lists what is not possible yet.
 - The look audit has screenshots of every template, at desktop and phone width.
 - The plan is in the AI's memory: ask "what is our plan?" and it repeats your four lines.
+- `conversion/PROGRESS.md` lists the primary market, the other markets and where they live.
 
 ## Common problems
 
-- **The site whose look you like is not a good code base.** On the real move, the reference site had 141
-  components, 116 of them one-off, and about 58 colours typed straight into components. Copy its **look**
+- **The site whose look you like is not a good code base.** On the real move, the reference site had about
+  a hundred and forty components, most of them one-off, and dozens of colours typed straight into components. Copy its **look**
   (its tokens: colours, fonts, spacing) and its section ideas, not its code.
 - **A local copy of the reference site is out of date.** It does not matter if you only need its design. Say so,
   so the AI does not stop to update it.

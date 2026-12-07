@@ -8,8 +8,23 @@ not change. Every page keeps working in the editor.
 > you promise your team they can restyle from the editor.
 
 **When:** only after phase A is finished and checked (steps 05 to 09). Going live with today's look first
-(step 10) means one change at a time: if something breaks, you know which change did it. You may choose to
-restyle before going live instead; decide with the AI.
+(step 10) is the recommended order: one change at a time, so if something breaks, you know which change did it.
+You may choose to restyle before going live instead; the wizard asks you.
+
+## The gate: the theme must be ready first
+
+Phase B does not start until both of these pass (step 08, checks 6 and 7):
+
+1. **No design values in components.** `node tools/check-components.mjs` passes: every colour, font, size, line
+   height, radius, shadow and motion value comes from the theme file.
+2. **The theme-swap test.** `npm run test:theme` passes. It builds the site with a loud test theme (every
+   token set to an obviously different value) and checks that **every page, the header, the footer and every
+   popup** changed. Anything that did not change is hard-wired and must be moved into the theme first. It also
+   checks that the real theme still gives exactly today's look (compared with a baseline saved before the values
+   were moved into tokens), and that the real files were not touched.
+
+If the gate fails, the restyle would miss those places. Fix them in phase A terms (move the value into a token),
+re-run both, then start.
 
 ## What you do
 
@@ -34,7 +49,9 @@ Copy its look, not its code: colours, fonts, sizes, spacing, radii, shadows, but
 - Switches `src/styles/index.css` to import the new theme. That one line changes every page.
 - Adjusts shared components where the layout differs (for example a hero with the picture on top), as named
   variants, so a page can choose.
-- Runs the colour check and the four done-checks.
+- Runs the design-value check, the theme-swap test and the done-checks, including the QA check (with the
+  layout check expected to differ now: the look changed on purpose; text, links, SEO and editability must still
+  pass).
 
 ## How you check it worked
 
@@ -44,8 +61,8 @@ Copy its look, not its code: colours, fonts, sizes, spacing, radii, shadows, but
 
 ## Common problems
 
-- **Colours in components.** If any component typed its own colour, the new theme cannot reach it. The colour
-  check in the build exists for this moment.
+- **Design values in components.** If any component typed its own colour, size or font, the new theme cannot
+  reach it. The design-value check in the build and the theme-swap test exist for this moment.
 - **One-off components.** A section that was copied instead of given a variant must be restyled twice. Merge it
   into its pattern first.
 - **The reference site's code is not reusable.** Expected (see step 03). Its token values are what you need.

@@ -3,6 +3,14 @@
 **Goal:** the home page, rebuilt from the WordPress content, looking like today, every field editable in
 Markstage on your computer.
 
+## Why one page first
+
+The first pages build the shared parts: the section components, their converters and the theme. Later pages
+reuse them. So a mistake shows up early, on one page, when it is cheap to fix, instead of on a hundred pages at
+the end. That is why the first **4 to 5 pages go one at a time**: the home page now, then (in step 09) one page
+of each main template, each checked in the Markstage editor and against the live site before the next starts.
+Only then does the AI convert the rest, in batches by template.
+
 ## What you do
 
 1. Ask for the home page (prompt below).
@@ -19,15 +27,17 @@ it is ready for me to review in a fully working Markstage editor.
 - One converter per section type. The words, pictures and links come from WordPress through the converter,
   never typed by hand.
 - Follow docs/BUILDING.md. Compare each section with the live site at 1440 and 390 pixels wide.
+- When it is built, run the QA check (npm run qa -- /) and fix everything it finds before you tell me it is
+  ready. Show me the report in simple words.
 - If you use several builders: only you (the lead) commit; each builder owns its own folders; only you start
   or restart the local server; each builder uses its own headless browser and closes it.
 ```
 
 ## What the AI does
 
-- Lists the home page's sections from the WordPress content (17 on the real move) and groups them into section
-  types (here 13 types: hero, cards with 4 variants, problems, case rows, badges, tabs, process, plans, tech
-  stack, testimonials, FAQ, logos and call-to-action).
+- Lists the home page's sections from the WordPress content (seventeen on the real move) and groups them into
+  section types (here thirteen: a hero, cards with four variants, tabs, a process, an FAQ, logos, a
+  call-to-action and others).
 - For each type: a folder with its fields (`schema.ts`) and its component (`Section.astro`), plus a converter
   (`migration/convert/sections/<type>.mjs`) that reads that section's WordPress HTML.
 - Downloads every picture the page uses into `public/uploads/` (same folder names as WordPress), and reads each
@@ -35,15 +45,21 @@ it is ready for me to review in a fully working Markstage editor.
 - Runs the converter, which writes `src/content/pages/home.json`.
 - Restarts the local server so it sees the new section types.
 - Measures each section against the live page (see step 07).
+- Runs the QA check against the live home page (step 07) and fixes what it finds.
 - Opens the page in the editor, changes one word, saves, and checks that only that word changed in the file.
+- If you have more than one market: checks the home page in each market's copy (for example `/` and `/en-ca/`):
+  each has its own `lang`, a canonical to itself, and the same hreflang set plus `x-default`. The footer's
+  country switch goes to the same page in the other market.
+- Marks the home page "QA pass" in `conversion/PROGRESS.md`.
 
 ## How you check it worked
 
-1. Open the link the AI gives (usually `http://127.0.0.1:18237/markstage/`), then the home page.
+1. Open the link the AI gives (`http://127.0.0.1:<dev-port>/markstage/`), then the home page.
 2. Click a heading on the page, type a word, press Save.
 3. Ask the AI: "show me `git diff` of the home page file". Only your word changed.
 4. Click a section in the outline: its side panel shows its other fields (buttons, links, pictures).
 5. Ask the AI to undo your test edit.
+6. Read the QA report summary the AI shows you. It should say PASS.
 
 ## Common problems
 
