@@ -66,6 +66,8 @@ The wizard shows these and asks only for a "yes, understood". It re-states the o
 
 - Everything goes through Markstage. No shortcuts. Every word, picture and link editable.
 - Phase A keeps today's look exactly. Phase B (a new look) comes only after phase A is checked.
+- Markstage's features first: look in Markstage's docs before writing site code; if a feature is missing, write the
+  generic proposal for Markstage (and open an issue) before any site code.
 - Central components and one theme file of tokens, so the look can change quickly. No design values in components.
 - Converters, not hand-typing.
 - Every address stays exactly the same; SEO data and redirects carry over.
@@ -113,8 +115,8 @@ After question 16, the wizard builds the foundation and the home page (steps 04 
 |---|---|---|---|
 | 17 | Where will the editor live for your team? | Server setup, host names, sign-in | `https://cms.<your-domain>` |
 | 18 | Where should form messages go? | Markstage Inbox, plus an email copy | Inbox and `<team-email-address>` |
-| 19 | Your forms ask for a file upload; Markstage forms cannot take files. Drop the field, or ask visitors to email the file? | A real gap | ask them to email it |
-| 20 | Spam protection: the built-in trap only, or add Cloudflare Turnstile? | No captcha by default | add Turnstile |
+| 19 | Your forms ask for a file upload; Markstage forms cannot take files yet. Drop the field, or ask visitors to email the file? | A real gap in Markstage; make it a go-live condition | ask them to email it |
+| 20 | Spam protection: the built-in trap only, or add Cloudflare Turnstile? Your old site used reCAPTCHA, which Markstage does not have yet | Turnstile is the only captcha built in | add Turnstile |
 | 21 | Does your font licence cover the new site? | Paid web fonts | yes / check / use a free font |
 | 22 | Which tracking scripts must stay? | Found in the look audit | tag manager and analytics |
 | 23 | Which time zone for the release line in the footer? | The build time is shown in it | your local zone |

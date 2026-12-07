@@ -18,7 +18,7 @@ Decide four things, one at a time, then let the AI set up the server and run a r
 
 1. **Where the server runs**, and who can log in to it.
 2. **Where form messages go**: Markstage's own Inbox, and which email address gets a copy.
-3. **Spam protection** for forms (see below).
+3. **Spam protection** for forms, and what to do about **file upload** (see below).
 4. **When to switch** the live address.
 
 ## What you give the AI
@@ -31,7 +31,10 @@ Set up the Markstage server for my site, following Markstage's docs/DEPLOY.md:
 - a publish runs validate, build and checks, and switches the live release in one step; a failed build changes
   nothing live;
 - after each publish the live commit is pushed to our private git remote (deploy key and environment set);
-- forms post to Markstage's Inbox and email a copy to <team-email-address>;
+- forms post to Markstage's Inbox and email a copy to <team-email-address>, one form id per form, each with its
+  own required fields;
+- the city database for forms is a deploy step: `markstage-server geoip update <city database file or address>`,
+  and again every month;
 - nightly backups, and try one restore.
 Do a full rehearsal on a test address first, and tell me what you checked before we switch the real address.
 ```
@@ -41,6 +44,9 @@ Do a full rehearsal on a test address first, and tell me what you checked before
 - Sets up the server (Docker or a plain service) with three host names: editor, preview and public site.
 - Sets up the forms: the site's forms post to `/markstage/forms/<form-id>` on the site's own host, and the
   server must list the site hosts, trust the proxy, and pass that path through.
+- Puts the visitor's-city lookup in as a deploy step (the city database file, refreshed monthly), so the browser
+  never calls a lookup service and no lookup key is visible in the page.
+- Runs `markstage-server media index` once, so the library lists the picture files already on disk.
 - Sets up the push to your git remote, so writers' changes are not only on the server.
 - Runs a rehearsal: publish a change, see it live on the test address, roll it back.
 - Before the switch: runs the final checks below, and checks the release line in the footer against the release
@@ -67,16 +73,27 @@ Run against the built site on the preview server (`npm run build`, then `npm run
 - A test message sent through each form arrives in the Inbox and by email.
 - The sitemap check shows 0 missing addresses and 0 pages "not found" (404).
 - The QA check passes on every page on the built site.
-- The footer shows the new release line (for example `v1.0.0 · build 42 · <date and time>`).
+- The footer shows the new release line (for example `v1.0.0 · build 42 · <date and time>`), and its build number
+  is the number of git commits (`git rev-list --count HEAD`), the same as on your own computer.
 
 ## Things to plan for (found on the real move)
 
 - **Forms do not send on your own computer.** The local editor does not serve the form path; a test send shows
   the error message. That is expected. Forms only work on the server.
-- **No file upload.** Markstage forms are text only. A "attach your brief" field sends only the file name.
-  Decide: drop the field, or ask visitors to email the file.
-- **No captcha by default.** Markstage forms have a hidden trap field and a minimum time check. Cloudflare
-  Turnstile can be added. Your old site may use reCAPTCHA; decide what you need.
+- **One form id per form.** If the site has a footer form, a quote popup and an exit popup, each gets its own
+  id (`/markstage/forms/<id>`), with its own `fields`, `required` and `min`. Posting three forms to one id means
+  the server can only check what the three share. The Inbox's form filter then separates them too.
+- **The visitor's city.** The old site may look it up from the browser with a third-party service and a key
+  visible in the page. Markstage's server does it itself, from a city database file, with no key and nothing sent
+  anywhere. Make `markstage-server geoip update` a deploy step, refresh it monthly, drop the browser lookup, and
+  tell whoever owns the old key to replace it.
+- **No file upload, and a small size limit.** Markstage forms are text only, and the web server's limit on a
+  form message is 64 KB. A "attach your brief" field sends only the file name. Decide: drop the field, or ask
+  visitors to email the file. Make the decision a condition for going live.
+- **One bot check: Cloudflare Turnstile.** Markstage forms have a hidden trap field and a minimum time check, and
+  Turnstile is built in (its secret key goes in the server's environment). reCAPTCHA and hCaptcha are **not** there
+  yet. If your old site used reCAPTCHA, decide: switch to Turnstile, which works today and shows no badge, or wait
+  for Markstage to add it. If the secret is missing, messages are let through and marked, so no lead is lost.
 - **No thank-you email to visitors** unless you turn it on, and no email at all unless the server's mail
   settings are set.
 - **Paid fonts.** Check the font licence covers the new address. Keep a fallback font sized to match.
@@ -85,7 +102,13 @@ Run against the built site on the preview server (`npm run build`, then `npm run
   lets people choose.
 - **Tell Google about the markets.** After the switch, submit the new sitemap in Google Search Console and watch
   its international targeting report for hreflang errors.
-- **Tracking scripts.** List them from the look audit (tag manager, analytics) and add them on purpose.
+- **Tracking scripts.** List them from the look audit (tag manager, analytics) and set them in Markstage's head kit
+  (Site settings › Tracking), not in code. Leave a box empty if another tool already runs that script.
+- **The sitemap and `robots.txt`.** Markstage does not write them yet (step 03, the gaps list). Use Astro's sitemap
+  with a filter for noindex pages and a plain `robots.txt`, and let the address check compare the sitemap with the
+  old one. When Markstage builds them into the head kit, switch to that.
+- **Redirects.** The ones made in an SEO plugin are not in the WordPress export. Check that the redirects hook's
+  file holds every row of the inventory's redirect list, and that the Redirects screen shows no loops or chains.
 - **Pictures in git.** Markstage keeps media in the repo. Use modern formats (WebP) and copy only used files.
 - **Markstage is pre-release (version 0.x).** Pin the version and test every upgrade on a copy first.
 
