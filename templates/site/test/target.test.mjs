@@ -22,7 +22,7 @@ test('with --out both go to the scratch folder, there is no stamp, and no commit
 
 test('uncommitted() names edited, staged and new files, and not clean ones', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'target-'));
-  const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=noreply@anthropic.com', ...a], { cwd: dir, stdio: 'ignore' });
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=noreply@example.org', ...a], { cwd: dir, stdio: 'ignore' });
   try {
     git('init', '-q');
     for (const f of ['clean.json', 'edited.json', 'staged.json']) fs.writeFileSync(path.join(dir, f), '{}\n');

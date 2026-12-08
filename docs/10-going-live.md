@@ -18,7 +18,7 @@ Decide four things, one at a time, then let the AI set up the server and run a r
 
 1. **Where the server runs**, and who can log in to it.
 2. **Where form messages go**: Markstage's own Inbox, and which email address gets a copy.
-3. **Spam protection** for forms, and what to do about **file upload** (see below).
+3. **Spam protection** for forms (reCAPTCHA v3 or Turnstile), and the **file upload** limits (see below).
 4. **When to switch** the live address.
 
 ## What you give the AI
@@ -31,8 +31,8 @@ Set up the Markstage server for my site, following Markstage's docs/DEPLOY.md:
 - a publish runs validate, build and checks, and switches the live release in one step; a failed build changes
   nothing live;
 - after each publish the live commit is pushed to our private git remote (deploy key and environment set);
-- forms post to Markstage's Inbox and email a copy to <team-email-address>, one form id per form, each with its
-  own required fields;
+- forms post to Markstage's Inbox and email a copy to <team-email-address>: one Markstage form for each kind of
+  form, with variants for its looks (lesson 28);
 - the city database for forms is a deploy step: `markstage-server geoip update <city database file or address>`,
   and again every month;
 - nightly backups, and try one restore.
@@ -98,22 +98,27 @@ Run against the built site on the preview server (`npm run build`, then `npm run
 
 ## Things to plan for (found on the real move)
 
-- **Forms do not send on your own computer.** The local editor does not serve the form path; a test send shows
-  the error message. That is expected. Forms only work on the server.
-- **One form id per form.** If the site has a footer form, a quote popup and an exit popup, each gets its own
-  id (`/markstage/forms/<id>`), with its own `fields`, `required` and `min`. Posting three forms to one id means
-  the server can only check what the three share. The Inbox's form filter then separates them too.
+- **Forms do not send from the site's dev server.** It does not serve the form path; a test send shows the error
+  message. That is expected. Test forms on a **local Markstage server** with a fresh, empty data folder, and
+  again on the real server. Never test through the old live site.
+- **One form, with variants (Markstage 0.7.1 and newer).** If the site has a footer form, a quote popup, a contact
+  page form and an exit popup, do not make four near-copies. Make **one** form with `variantBy` and `variants`,
+  and post every look to `/markstage/forms/<id>` with `data-markstage-form` and `initForms()` from
+  `'@markstage/astro/forms'`. See lesson 28 for the field types (phone, file) and the bot check. On older
+  Markstage, give each form its own id so the server can check each one's own fields.
 - **The visitor's city.** The old site may look it up from the browser with a third-party service and a key
   visible in the page. Markstage's server does it itself, from a city database file, with no key and nothing sent
   anywhere. Make `markstage-server geoip update` a deploy step, refresh it monthly, drop the browser lookup, and
   tell whoever owns the old key to replace it.
-- **No file upload, and a small size limit.** Markstage forms are text only, and the web server's limit on a
-  form message is 64 KB. A "attach your brief" field sends only the file name. Decide: drop the field, or ask
-  visitors to email the file. Make the decision a condition for going live.
-- **One bot check: Cloudflare Turnstile.** Markstage forms have a hidden trap field and a minimum time check, and
-  Turnstile is built in (its secret key goes in the server's environment). reCAPTCHA and hCaptcha are **not** there
-  yet. If your old site used reCAPTCHA, decide: switch to Turnstile, which works today and shows no badge, or wait
-  for Markstage to add it. If the secret is missing, messages are let through and marked, so no lead is lost.
+- **File upload.** From Markstage 0.7.1 a form can have a file field (`{type: 'file', accept, maxBytes}`). Set a
+  sensible `maxBytes` and check the web server in front accepts a request that big. On older Markstage, forms
+  were text only (a small size limit, and an "attach your brief" field sent only the file name): then drop the
+  field or ask visitors to email the file, and make that a condition for going live.
+- **Bot check.** Markstage forms have a hidden trap field and a minimum time check. Turnstile is built in, and
+  from 0.7.1 so is reCAPTCHA v3 (`human: {kind: 'recaptcha-v3', siteKey, action, minScore}`). The **secret key**
+  goes only in the server's environment. Load the vendor's script only in the production build. If the secret is
+  missing, messages are let through and marked, so no lead is lost. If your old site used hCaptcha, switch to
+  one of the two.
 - **No thank-you email to visitors** unless you turn it on, and no email at all unless the server's mail
   settings are set.
 - **Paid fonts.** Check the font licence covers the new address. Keep a fallback font sized to match.

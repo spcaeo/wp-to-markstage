@@ -69,6 +69,8 @@ Test: edit one field in each part, save, and check the file changed only in that
   popup overlay). Give each colour a semantic name in the theme (`--color-line`, `--color-overlay`) and let the
   component token read it (`--footer-border: var(--color-line)`). The design-value check fails on a raw colour
   in a component token (step 08).
+- **Forms in the footer and pop-ups.** Do not rebuild each WordPress form copy as its own form. Move them to one
+  Markstage form with variants and test each look on a local Markstage server (lesson 28, step 10).
 - **Words hard-coded in code.** Small labels hide in components ("Skip to content", the 404 text, "Back to
   posts"). Move every one into settings. Search the components for plain text before you call this done.
 

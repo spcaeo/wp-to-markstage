@@ -58,6 +58,11 @@ addresses, and is safe to run again. How to use it:
 5. **Run one part first**: `only` set to a single path, then the rest, with the same rules.
 6. **Everything arrives as a draft.** Publish each page when it is checked.
 
+**Try it before you write converters.** On the real move a trial of the importer on a plain article kept every
+word, about 70% of the work done. The designed blocks (a styled call to action, a comparison table) still needed
+the site's own converters. Run a trial on one sample of each article type and count what is left (lesson 34).
+Markstage 0.8.0 plans richer rules, so run the trial again then.
+
 Two limits to say out loud:
 
 - **The importer cannot fill JSON sections yet.** Its rules write MDX components only. That is why landing pages
@@ -86,6 +91,29 @@ option, add the option and the line in the converter that sets it.
 stops. Only furniture that is listed in one place (`SKIP_BLOCKS` in `migration/config.mjs`, each with its reason)
 is left out, and the run prints what it left out. Read that list on the first page of every template: a new kind
 of page often brings a new block, and a quiet skip would lose a band without anyone knowing.
+
+### Lists that fill themselves
+
+Related articles, a blog index and an HTML sitemap should not be typed by hand. Build **one generic list section**
+that reads the `pages` and `articles` collections. It filters by page type, path prefix, author or section, sorts
+newest first and takes a limit. It has card looks, a plain links look (for an HTML sitemap) and, for a blog index,
+topic chips and a "Load more" button. Then a new article, say `/blog/my-post/`, appears in every list by itself.
+Markstage 0.8.0 plans a built-in list section; switch to it when it ships (lesson 32).
+
+### Long articles: MDX with small components
+
+Put long articles in an **MDX collection** (Markdown that can hold components). Build the special boxes (a call to
+action, a note, a comparison) as small components whose **words are props**, so writers edit them in the Markstage
+editor. A pillar page that mixes pictures, paragraphs and special boxes fits an MDX article better than JSON
+sections (lesson 33).
+
+### Several builders at once
+
+Give each builder its own **git worktree and branch**, and let it commit there. One lead merges batches into
+main, runs every gate and a regression check on pages already done, then says "main moved". A builder merges main
+into its own branch before each batch, so the lead never resolves conflicts. Keep **one page-ownership file**
+(which builder owns which page); it overrides any chat message. When two versions of a page exist, keep the
+better one and remove the variants only the dropped one used (lesson 31).
 
 ## The order: small first, then in batches
 

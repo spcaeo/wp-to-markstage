@@ -18,7 +18,7 @@ test('site links become relative; trailing slash and host do not matter', () => 
   assert.equal(normUrl('/contact-us', 'http://127.0.0.1:34417/', hosts), '/contact-us');
   assert.equal(normUrl('#faq', base, hosts), '/#faq');
   assert.equal(normUrl('https://other.org/a/', base, hosts), 'https://other.org/a/'.replace(/\/$/, ''));
-  assert.equal(normUrl('mailto:a@b.com', base, hosts), 'mailto:a@b.com');
+  assert.equal(normUrl('mailto:a@example.org', base, hosts), 'mailto:a@example.org');
 });
 
 test('image names ignore size suffix, folder, extension and wrappers', () => {

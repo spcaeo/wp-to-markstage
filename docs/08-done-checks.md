@@ -18,6 +18,12 @@ every page, every time. Before phase B, two more checks prove the theme is ready
 | 4 | **The QA check passes** | Same text, headings, links, pictures, SEO, header and footer, layout, accessibility; no console errors; every visible word editable | `npm run qa -- <path>` (step 07) |
 | 5 | **The QA check passes on the built site** | What visitors get is right, not only the dev server | `npm run qa -- <path> --local http://127.0.0.1:<preview-port>` with the preview server running |
 
+**Compare with the old page on eight points.** Checks 4 and 5 together are the proof that a page is done. Before
+you say "done", the page must have been compared with the old one for: content, headings, links, images,
+head and SEO, layout bands at desktop and phone widths, and accessibility; plus an editor test where one edit
+changes **exactly one field** in git (check 3). Check the head on the **built** site, not the dev server
+(lesson 35).
+
 ## The two checks before phase B (the theme is ready)
 
 | # | Check | What it proves | How the AI runs it |

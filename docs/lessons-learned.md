@@ -332,6 +332,110 @@ happened, what it cost, and the rule now. Where a tool can enforce the rule, the
   a separate copy of the site (a git worktree), which has its own `.astro` folder. Builder rules, "Working with
   several builders".
 
+## After Markstage 0.7.1 (found on the same move)
+
+These lessons came from the part of the move after Markstage 0.7.1 shipped: forms, the head kit, checking pages
+against the old site, many builders, lists, long articles and the importer. Examples are generic.
+
+### 28. One form with variants, not near-copies
+
+- **What happened.** The old site had the same enquiry form in four places: the footer, a pop-up, the contact page
+  and an exit pop-up, each a near-copy with a field or two different. Moving each copy as its own form (lesson 1)
+  works, but it leaves four forms to keep in step.
+- **What it costs.** Add a field or change a message and you must remember every copy, and every copy needs its own
+  tests.
+- **The rule now.** Markstage 0.7.1 and newer: move every WordPress form to **one** Markstage form. `variantBy`
+  names the field that says which look sent it (for example `source`), and `variants` holds only what differs
+  per look. Check the exact shape in Markstage's forms doc. The HTML of each look is:
+  ```html
+  <form method="post" action="/markstage/forms/enquiry" data-markstage-form data-ms-thanks="/thank-you/">
+  ```
+  and the page calls `initForms()` from `'@markstage/astro/forms'`. Field entries worth knowing:
+  - a phone: `{ type: 'tel', format: 'e164', countryField: 'country_code' }` (stored as one clean international
+    number, with the country picked in a separate field);
+  - a file: `{ type: 'file', accept: '.pdf,.docx', maxBytes: 5000000 }` (keep `maxBytes` under the web server's
+    own request limit);
+  - a bot check: `human: { kind: 'recaptcha-v3', siteKey: '<public-site-key>', action: 'enquiry', minScore: 0.5 }`.
+    The **secret** key lives only in the server's environment, never in the repository or the page.
+  Load the bot-check script **only in a production build**, so the dev server, tests and local builds never call
+  the vendor (the same rule as tracking, step 04). **Test every form shape end to end on a local Markstage server
+  with a fresh, empty data folder**: each look, a bad field, a file, a phone number. Never test by sending
+  messages through the old live site: that fills its inbox and its real customers' mail with test leads. Steps
+  06 and 10.
+
+### 29. Let Markstage build the structured data; add only what it cannot say
+
+- **What happened.** After lesson 23, hand-written structured data is a stop-gap to remove. It is easy to leave a
+  small extra graph "just in case" next to the one Markstage builds.
+- **What it costs.** Two copies of the same type on one page, which can read as conflicting facts to Google, and
+  nobody notices until the built head is compared.
+- **The rule now.** Markstage builds Organization (put the fuller company data in `head.json` once), Service (from
+  a page's `serviceNode` setting), WebSite, WebPage, BreadcrumbList and FAQPage. Keep a page-level extra node only
+  for what it cannot express, for example schema.org `Country` nodes inside `areaServed`. Everything else is
+  deleted from the page. **Look at the head of the built site** (`npm run build`, then the preview server), not
+  the dev server: the dev server does not show the final head. Steps 05 and 08.
+
+### 30. Spare the old live site while you check against it
+
+- **What happened.** Each QA check opens the old live page. With several builders running checks at once, the live
+  site gets a burst of requests from your own tools, on a site real visitors are still using.
+- **What it costs.** A slower live site for its customers, and checks that fail for reasons that have nothing to
+  do with your pages.
+- **The rule now.** One live reader at a time (a lock file that a run takes before it opens a live page). A shared
+  cache of each live page, kept about 12 hours, because the old site is not changing while you move it. Take link
+  statuses from the crawl inventory (step 02), never by probing live. If the live site slows down, **stop all
+  live requests** until it recovers. Step 07.
+
+### 31. Parallel builders: worktrees, one merging lead, one ownership file
+
+- **What happened.** Lesson 3 ended with "only the lead commits". The next set of builders each got their own
+  git worktree and branch (a second working copy of the project) and committed there. Two builders still built
+  the same page, because who owned that page was said in chat messages, and messages crossed.
+- **What it cost.** A duplicate page and two versions to compare.
+- **The rule now.** Each builder works in its **own worktree and branch** and commits there. One lead merges the
+  batches into main, runs every gate and a **regression check on pages already done**, then says "main moved".
+  A builder merges main into its own branch **before each batch**, so the lead never has to resolve conflicts.
+  One **page-ownership file** (a plain list: which builder owns which page) overrides every chat message. When two
+  versions of something exist, keep the better one and remove the variants only the dropped one used. Step 09 and
+  `templates/site/docs/BUILDING.md`.
+
+### 32. Lists that fill themselves
+
+- **What happened.** Related-article lists, a blog index and an HTML sitemap are easy to build as hand-typed lists.
+- **What it costs.** Every new article has to be added to every list by hand, and one list is always forgotten.
+- **The rule now.** One generic list section that reads the `pages` and `articles` collections. It filters by page
+  type, path prefix, author or section; sorts newest first; takes a limit; and has card looks, a plain links look
+  (for an HTML sitemap), and, for a blog index, topic chips and a "Load more" button. A new article then appears
+  everywhere by itself. Markstage 0.8.0 plans a built-in list section; when it ships, switch to it (lesson 23).
+  Step 09.
+
+### 33. Long articles are MDX with small components
+
+- **What happened.** A long pillar page mixes pictures, paragraphs and special boxes (a call to action, a note, a
+  comparison). As JSON sections it turns into many tiny sections that are hard to read and hard to edit.
+- **What it costs.** More work to build, and a page that reads worse in the editor than the article it came from.
+- **The rule now.** Long articles go in an **MDX collection** (Markdown that can hold components). The special
+  boxes are small components whose **words are props**, so they stay editable in the Markstage editor. A pillar
+  page that mixes pictures, paragraphs and special boxes fits an MDX article better than JSON sections. Step 09.
+
+### 34. Try Markstage's importer first, and measure it
+
+- **What happened.** We trialled Markstage's WordPress importer on plain articles before writing converters.
+- **What it cost.** Nothing: the trial showed what to expect. It kept **every word** of a plain article, about 70%
+  of the work done. Designed blocks (a styled call to action, a comparison table) still needed the site's own
+  converters.
+- **The rule now.** Always run the importer first on a sample of each article type, then count what is left.
+  Markstage 0.8.0 plans richer rules; re-run the trial then. Step 09.
+
+### 35. "Done" means checked against the old page on eight points
+
+- **What happened.** A page can be called done because the build passes and it looks right.
+- **What it costs.** Quiet gaps: a missing link, a changed heading level, a lost canonical tag, or a band that is
+  out of line on a phone. They show up later, when they are harder to trace.
+- **The rule now.** Claim a page done only after checking it against the old page for: content, headings, links,
+  images, head and SEO, layout bands at desktop **and** phone widths, accessibility, and an editor test where one
+  edit changes **exactly one field** in git. Step 08.
+
 ---
 
 Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.

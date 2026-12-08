@@ -103,7 +103,10 @@ it is ready for me to review in a fully working Markstage editor.
 - **Two FAQ blocks for Google.** WordPress may store FAQ structured data in the page, and Markstage's `<Head>`
   builds its own FAQPage from the `faq` section. Keep only the one Markstage builds: the converter drops the
   stored copy (`stripBuilt()` in `migration/convert/pages.mjs`). Do the same for the organization, site, page and
-  breadcrumb data, which `<Head>` also builds.
+  breadcrumb data, which `<Head>` also builds. Markstage builds Organization (give it the fuller company data once,
+  in `head.json`), Service (a page's `serviceNode`), WebSite, WebPage, BreadcrumbList and FAQPage. Keep a
+  page-level extra node only for what it cannot say (for example schema.org `Country` nodes in `areaServed`).
+  Check the head on the **built** site, not the dev server (lesson 29).
 - **A half-built page stops everyone.** Astro reads every content file, so one page that is not valid yet stops
   every build and dev server. While you build a page, write it with `--partial --out <scratch>` or work in a scratch
   copy of the site, and move the page into the shared folder only when the build passes there (lesson 25).

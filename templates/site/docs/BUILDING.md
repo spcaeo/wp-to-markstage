@@ -90,6 +90,17 @@ the smallest additive edit and list it in your handoff.
 - **One headless browser per builder**, started and closed by that builder, pass or fail. Never close a browser you
   did not open.
 
+### With one worktree per builder (several builders on larger moves)
+
+- Each builder works in its **own git worktree and branch** and commits there. The lead merges batches into main.
+- **Merge main into your own branch before each batch**, so the lead never resolves your conflicts.
+- **Page ownership lives in one file** (`conversion/OWNERS.md`: page, builder). It overrides any chat message. Do
+  not start a page the file gives to someone else; ask the lead to change the file first.
+- Before you ask for a merge, `npm run build` and `npm run qa` pass in your worktree. The lead runs every gate and
+  a regression check on pages already done, then says "main moved".
+- **Spare the old live site**: one live reader at a time (take the lock), read the shared cache of live pages
+  (about 12 hours), and take link statuses from the crawl inventory.
+
 ## Done means
 
 1. `npm run build` passes (it runs the checks).

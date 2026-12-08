@@ -92,6 +92,16 @@ is not built for speed, so measuring it there would mislead.
 - **Text that is not editable.** Check 10 fails when a word is visible but has no Markstage field behind it,
   usually a label typed into a component. Move it into a content file.
 
+## Sparing the old live site
+
+The old site is still serving real visitors while you check against it. Do not hammer it (lesson 30):
+
+- **One live reader at a time.** A run takes a lock before it opens a live page, and waits if another run has it.
+- **A shared cache of each live page**, kept about 12 hours. The old site is not changing while you move it, so
+  every builder and every re-run reads the same saved copy.
+- **Link statuses from the crawl inventory** (step 02), not from probing live.
+- **If the live site slows down, stop all live requests** until it is back to normal.
+
 ## The tool
 
 `npm run qa` lives in the new site's `tools/qa/`, copied from `templates/tools/qa/` in this guide.
