@@ -24,6 +24,15 @@ head and SEO, layout bands at desktop and phone widths, and accessibility; plus 
 changes **exactly one field** in git (check 3). Check the head on the **built** site, not the dev server
 (lesson 35).
 
+## The final audit, before going live
+
+When every page is done, run one audit of the whole site by fresh agents who did not build it (lesson 36): the
+53-point checklist `templates/site/docs/AUDIT-CHECKLIST.md`, a frozen build, a `findings.json` row per page and
+item, a fix round, then a re-check by new auditors on a fresh frozen build that marks every earlier row FIXED,
+STILL OPEN, EXPECTED or NEW. Errors the old site has are fixed, not copied, and each is written in one differences
+file (lesson 37). The brief to give each auditor is `templates/site/docs/AUDIT-BRIEF.md`. Lessons 36 to 44 say what
+the real audit found: dates, redirects, per-page CSS, layout-safe accessibility fixes and more.
+
 ## The two checks before phase B (the theme is ready)
 
 | # | Check | What it proves | How the AI runs it |

@@ -12,6 +12,9 @@ and the live address switches to the new site with nothing lost.
 > comes from Markstage's own deploy docs (`docs/DEPLOY.md` in the Markstage repo) and from the gaps found while
 > building. Follow Markstage's docs for the exact commands.
 
+> **Before the switch.** Run the final audit (step 08, lesson 36) and its re-check. Write redirects as one hop and
+> test the nginx config with `nginx -t` (lesson 39). Write a `sitemap.xml` and a `robots.txt`.
+
 ## What you do
 
 Decide four things, one at a time, then let the AI set up the server and run a rehearsal before the switch.

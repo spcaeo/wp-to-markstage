@@ -198,7 +198,7 @@ Read [docs/principles.md](docs/principles.md) for why each rule exists.
 Also in `docs/`:
 
 - [principles.md](docs/principles.md): the rules and why.
-- [lessons-learned.md](docs/lessons-learned.md): what went wrong on the real move, what it cost, the rule now.
+- [lessons-learned.md](docs/lessons-learned.md): what went wrong on the real move, what it cost, the rule now. 44 lessons, the last nine from the final audit.
 - [glossary.md](docs/glossary.md): every technical word, in plain English.
 - [wizard-plan.md](docs/wizard-plan.md): the questions the wizard asks, in order, and where each answer goes.
 

@@ -436,6 +436,162 @@ against the old site, many builders, lists, long articles and the importer. Exam
   images, head and SEO, layout bands at desktop **and** phone widths, accessibility, and an editor test where one
   edit changes **exactly one field** in git. Step 08.
 
+## After the final audit (found on the same move)
+
+These lessons came from the last stage: a full audit of every page by people who had not built them, a fix round,
+and a second audit of the fixes. Examples are generic.
+
+### 36. The final audit: fresh eyes, a numbered checklist, a frozen build, a re-check
+
+- **What happened.** Every page had passed its own checks (lesson 35). A final audit of all of them still found 37
+  separate problems, which showed up as 537 rows in the findings file. Most came from four shared templates, so one fix
+  cleared many rows. The builders had not seen them because they had built the pages and looked at them as they
+  expected them to be.
+- **What it costs.** If you skip the audit, these go live. If you run it badly (the same people who built, a build
+  that changes while they look, a list of "things to check" that is only in their heads), you get a long report
+  nobody can trust or re-check.
+- **The rule now.**
+  1. **Auditors are separate from builders.** Fresh agents, who did not build any page. They report; they do not
+     fix. Builders fix.
+  2. **A numbered checklist** that every auditor works through for every page: each item is PASS, FAIL (page, what
+     we show, what the old site shows) or N/A (with the reason). An item left out counts as a FAIL of the audit.
+     Start from `templates/site/docs/AUDIT-CHECKLIST.md`.
+  3. **A frozen build.** Build once, copy the result into its own folder, and serve that copy for the whole audit.
+     Auditors read it and never edit or rebuild it, so two auditors always see the same site. Note the commit.
+  4. **One `findings.json`, one row per page and checklist item** (page, item, severity, kind, what, old site,
+     suggested fix). `kind` says OURS (our mistake) or LIVE-BUG (the old site has it too, lesson 37). Machine-readable
+     rows can be counted, sorted and checked later.
+  5. **A re-check by NEW auditors**, against a **fresh frozen build** made after the fixes. They take each earlier
+     row and mark it **FIXED**, **STILL OPEN**, or **EXPECTED** (a known, written-down difference), and they list
+     anything **NEW**. Do not let the fixers check their own fixes. Expect NEW rows: in our run one fix (a tap-target
+     change, lesson 41) caused a new layout problem.
+  6. Spare the old site while auditing (lesson 30): the auditors read it only through the QA tool's cache.
+  Step 08 and `templates/site/docs/AUDIT-BRIEF.md`.
+
+### 37. Fix the old site's errors instead of copying them
+
+- **What happened.** A migration that copies the old site faithfully also copies its mistakes. The audit found, on
+  the old site: an `&amp;` written twice in share titles (so a share card read `&amp;amp;`); redirects that end on a
+  page that does not exist; links that go to `#`; links to ids that are not on the page; a missing space after a
+  breadcrumb arrow; typos; file names as picture alt text (`cost-by-tier`); a stray comment-author block (a profile
+  picture and an "Edit Profile" link) left in an article; empty paragraphs; and a Markdown `\` at the end of lines
+  (a hard break that showed up as a real backslash).
+- **What it costs.** The same errors on the new site, which people will blame on the migration.
+- **The rule now.** Fix what is clearly an error and say so. **Never change meaning:** no change to prices, claims,
+  names or legal text. A plain spelling or grammar fix is fine, but each one is listed so the owner can see it. A
+  design choice is not an error: it goes on the owner's list instead. **Keep one file** (for example
+  `docs/LIVE-BUGS-FIXED.md`) with a row for each fix: page, checklist item, what the old site does, what ours does.
+  Every QA difference that comes from a row is then **known and expected**, and an auditor does not report it again.
+  Put each fix in the converter (and add a test), not in the finished page, or the next run brings the error back.
+  Step 09 and step 08.
+
+### 38. Dates: keep the stored time in UTC, with a Z
+
+- **What happened.** WordPress stores article times in UTC. The converter read them as local time (Toronto) and wrote
+  them back with the local offset. The built pages said `11:17` where the old site said `07:17`.
+- **What it cost.** On 88 articles the dates in the structured data and in `article:published_time` were 4 to 5 hours
+  late. On 9 of them the date moved to the **next day**. Search engines read these dates.
+- **The rule now.** Store the time as an exact moment in UTC, ending in `Z` (`2026-08-14T07:17:56Z`). Never convert
+  it to a local time on the way in. Then the structured-data time is the same moment as the old site's (`+00:00` and
+  `Z` mean the same). The date a visitor reads can follow the old page's text; a test compares both. Step 09.
+
+### 39. Redirects: one hop, no dead ends, tested on the real server
+
+- **What happened.** The old redirect list had chains (A to B to C), and 31 rules that ended on a page that does not
+  exist. The built `_redirects` file was fine on the host it was made for, but on nginx the rules were not real 301s
+  until a setting was on. Then the nginx line from the docs, with a variable as the
+  status code (`return $code $target;`), was **refused by nginx** ("invalid return code"), so nginx would not start.
+- **What it costs.** Lost rankings (chains and dead ends), and a server that fails to start on the day of the switch.
+- **The rule now.**
+  - **Flatten chains** to one hop, and check there are no loops.
+  - A rule whose target is dead goes to the **closest real page**, with a written reason (a `REDIRECTS.md` note, one
+    line per rule). Never to the home page just to hide it.
+  - **Test the output on the real server software**: run `nginx -t` on the generated config, and send a request for
+    every rule (with and without the trailing slash). Each must be one 301 to a 200 page. Use a fixed code:
+    `return 301 $target;`.
+  - **Write a `sitemap.xml` and a `robots.txt`** (the old WordPress one may block everything, or there may be none).
+    The sitemap lists every indexable page once, and no noindex or editor-only page. Step 09 and step 10.
+
+### 40. Per-page CSS, with a proof; first-screen pictures eager
+
+- **What happened.** Every page linked every style file (the shared sections alone were 226 KB), about 347 KB of it
+  unused on any one page, and all of it blocks the first paint. Mobile Lighthouse scores were 63 to 79.
+- **What it cost.** A slow first screen on phones. And the first fix has a risk: link only some style files and a
+  section quietly loses its style on a page you did not look at.
+- **The rule now.**
+  1. **Link only the style files a page uses.** Style files per section, listed by the page's sections.
+  2. **Prove it before you ship it.** A script loads every page at desktop and phone widths, with menus and FAQs
+     open, and checks that **no rule of an unlinked style file matches anything on any page**. If one does, that
+     page is missing a style, and the check names it.
+  3. **The pictures in the first screen load at once** (`loading="eager"`, and `fetchpriority="high"` on the largest).
+     Below the fold stays lazy. Check at both widths: the first card of a list is in the first screen on a phone.
+  4. **Phone-sized copies** of big card pictures (for example a 640 px wide copy and a `srcset`). The build step that
+     makes them must handle every format you use: ours handled PNG and JPG and left WebP at full size.
+  Step 09 and step 10.
+
+### 41. Accessibility fixes must not move the layout
+
+- **What happened.** The audit asked for tap targets of at least 24 px. The first fix was `min-height: 24px` on the
+  links. That made the cards taller: one list grew 99 px at desktop and 154 px at phone width, on 10 pages. The re-check
+  caught it; the builders had not.
+- **What it costs.** Every fix that moves the layout turns a correct page into a QA failure and needs a second round.
+- **The rule now.** Make the touch area bigger **without changing the box**: a `::after` that extends the hit area
+  (position absolute, inset negative) and leaves the visible size alone. Same family of fixes:
+  - a **visible skip link** (it shows at the top left when it has keyboard focus);
+  - **focus rings from theme tokens** (a 3 px ring, at least 3:1 against what is behind it), also on form fields
+    that only changed a 1 px border colour;
+  - **a table box that scrolls sideways** gets `tabindex="0"`, a role and a name ("Scrollable table"), so the
+    keyboard can reach it;
+  - an empty table-header cell marked as a plain cell; an icon that is decoration gets `alt=""`.
+  After each of these, re-run the layout comparison on the pages that use the part (rule card, rule 4: after you change a shared part,
+  re-run QA on every finished page). Step 08.
+
+### 42. Measure what the comparison tool cannot see
+
+- **What happened.** The QA tool compared the bands of a page and said "within 8 px". Two things were wrong that it
+  could not see: a **phone bar** (a fixed bar at the bottom of the screen) showed on every page, where the old site
+  showed it on 7; and the **card titles were 3 px too large** in a part below the last band.
+- **What it costs.** A site that passes QA and still looks different on a phone, found only by an auditor.
+- **The rule now.** When an audit finds a difference the tool missed, **extend the tool**, then re-run it on every
+  page. We taught ours to measure the space **below the last band** (the end of the page) and the **fixed and
+  sticky parts** (a bar, a floating button, a sticky header), and to compare heading and card text sizes. Keep a
+  list of the tool's known blind spots in its README. Step 07.
+
+### 43. Team hygiene learned the hard way
+
+- **What happened.** One helper, cleaning up at the end of its job, **deleted the whole shared scratch folder**. Two
+  other helpers were mid-run in it, and both runs broke. Separately, two helpers still touched the same page because
+  ownership lived in chat messages (lesson 31), and several finished helpers stayed open and used memory.
+- **What it cost.** Two lost runs to redo, and a slow computer.
+- **The rule now.**
+  - **Every helper keeps its scratch files in its own folder** and deletes **only exact paths it made**, never a
+    folder it shares and never by a pattern.
+  - **One page-ownership table** (who owns which page), which overrides chat.
+  - **A finished helper with nothing left is shut down** at once. "Waiting" counts only with a running process to
+    show.
+  - Every helper closes the browsers and servers it opened, and ends with one line: "Cleaned: ...".
+  `docs/BUILDING.md` and the helper rules in the wizard's brief.
+
+### 44. Report generic CMS gaps upstream, and switch when they ship
+
+- **What happened.** The audit and fix rounds kept running into the same kinds of gap in Markstage, each one worked
+  around in site code. The kinds:
+  - a **page node type** in structured data (a contact page, a collection page, a profile page) in place of an extra
+    node next to the page's own;
+  - **enum dropdowns** for fields that only take a few values;
+  - **editing the fields of a JSON collection in place** (an author, a category, a group page opened in the editor);
+  - **relative icon links** in the head (the favicon and touch icon without a fixed host);
+  - an **eager picture switch** (a way to say "this picture is in the first screen" without a hand-set attribute);
+  - an **nginx redirect block** that nginx accepts (lesson 39).
+- **What it costs.** Site code for what every site needs, and the same workaround written again on the next site.
+- **The rule now.** The same as lesson 23, with the audit as the source: write each gap as a **short, generic
+  proposal** (what it does, why any site needs it, where it would live), with the person's yes open an issue on
+  Markstage's GitHub, and keep only a small marked stop-gap in the site ("temporary, waits for ..."). Keep a list of
+  the open ones. **When Markstage ships it, switch**: save the built head and `_redirects` first, switch, diff,
+  explain every difference, delete the stop-gap. Example from the move: a stop-gap wrote an article's `mainEntityOfPage` as a
+  bare `{"@id": "<page>#webpage"}`; a later Markstage release writes it itself, and the stop-gap went away.
+  Principles, rule 2.
+
 ---
 
 Built for [Markstage](https://github.com/spcaeo/markstage), the Git-based CMS where you edit the real page. ⭐ Star it on GitHub.
